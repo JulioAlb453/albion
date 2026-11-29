@@ -1,7 +1,11 @@
+import { useState } from "react";
 import { useEvolucion, useReportes, useSaldoInicial } from "../../api/consultas";
 import { CATEGORIAS_GASTO } from "../../api/tipos";
 import { useSesion } from "../../sesion/ContextoSesion";
 import { Bloque, Plata, Vacio } from "../../ui/Bloque";
+import { Cajon } from "../../ui/Cajon";
+import { Icono } from "../../ui/Icono";
+import { AjusteSaldo } from "../AjusteSaldo";
 import { diaCorto, plataCompleta, plataCorta, signo } from "../../util/formato";
 import { CargaFallida } from "../CargaFallida";
 import { FormularioSaldoInicial } from "../FormularioSaldoInicial";
@@ -11,6 +15,7 @@ export function BloqueSaldo({ dias }: { dias: number | null }) {
   const saldo = useSaldoInicial();
   const evolucion = useEvolucion();
   const { usuario } = useSesion();
+  const [ajustando, setAjustando] = useState(false);
   const marco = { titulo: "Saldo del gremio", columnas: 8 as const, filas: 2 as const, acento: true };
 
   const fallo = saldo.error ?? evolucion.error;
@@ -40,7 +45,16 @@ export function BloqueSaldo({ dias }: { dias: number | null }) {
   const actual = puntos.at(-1)?.saldo ?? saldo.data.monto;
   const variacion = actual - saldo.data.monto;
   return (
-    <Bloque {...marco}>
+    <Bloque
+      {...marco}
+      accion={
+        usuario.puede_registrar ? (
+          <button type="button" className="boton boton--chico" onClick={() => setAjustando(true)}>
+            <Icono nombre="editar" tamano={16} /> Ajustar saldo
+          </button>
+        ) : undefined
+      }
+    >
       <div>
         <Plata valor={actual} />
         <p className="texto-2">
@@ -49,6 +63,9 @@ export function BloqueSaldo({ dias }: { dias: number | null }) {
         </p>
       </div>
       <GraficaBalance puntos={dias ? puntos.slice(-dias) : puntos} llena />
+      <Cajon abierto={ajustando} titulo="Ajustar saldo" alCerrar={() => setAjustando(false)}>
+        {ajustando && <AjusteSaldo calculado={actual} alTerminar={() => setAjustando(false)} />}
+      </Cajon>
     </Bloque>
   );
 }

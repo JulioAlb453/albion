@@ -1,14 +1,14 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { Alerta, Reportes, Seguimiento } from "../api/tipos";
+import type { AjusteSaldo, Alerta, Reportes, Seguimiento } from "../api/tipos";
 import { comparacion, OBJETO_ESPADA, opcion, venta } from "../pruebas/datos";
 import { instalarApi, json, montarPagina, USUARIO_GENERAL } from "../pruebas/utiles";
 import { Panel } from "./Panel";
 
 const SALDO = { monto: 120_000_000, fecha: "2026-11-05" };
 const EVOLUCION = [
-  { fecha: "2026-11-24", ingresos: 300_000, gastos: 0, saldo: 120_300_000 },
-  { fecha: "2026-11-25", ingresos: 253_500, gastos: 0, saldo: 120_553_500 },
+  { fecha: "2026-11-24", ingresos: 300_000, gastos: 0, ajustes: 0, saldo: 120_300_000 },
+  { fecha: "2026-11-25", ingresos: 253_500, gastos: 0, ajustes: 0, saldo: 120_553_500 },
 ];
 const REPORTES: Reportes = {
   ganancia_por_objeto: [],
@@ -41,6 +41,10 @@ const COMPARACIONES = [
   comparacion("Black Market", { directa: opcion("directa", 144_000) }),
   comparacion("Fort Sterling", { directa: opcion("directa", 86_400), orden: opcion("orden", 93_500) }),
 ];
+const AJUSTE: AjusteSaldo = {
+  id: 7, saldo_real: 120_300_000, saldo_calculado: 120_000_000, diferencia: 300_000,
+  nota: "depósito sin registrar", fecha: "2026-11-24T09:00:00Z",
+};
 const RUTAS = {
   "GET /api/balance/saldo-inicial": SALDO,
   "GET /api/balance/evolucion": EVOLUCION,
@@ -49,6 +53,7 @@ const RUTAS = {
   "GET /api/seguimientos": [SEGUIMIENTO],
   "GET /api/alertas": [ALERTA],
   "GET /api/mercado/comparar": COMPARACIONES,
+  "GET /api/balance/ajustes": [AJUSTE],
 };
 const bloque = (titulo: string | RegExp) => within(screen.getByRole("heading", { name: titulo }).closest("section")!);
 
@@ -87,6 +92,57 @@ describe("saldo", () => {
     montarPagina(<Panel />, { usuario: USUARIO_GENERAL });
     expect(await screen.findByText(/todavía no se configuró el saldo inicial/i)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /guardar/i })).not.toBeInTheDocument();
+  });
+});
+
+describe("ajustar saldo", () => {
+  const abrir = async () => {
+    await userEvent.click(await screen.findByRole("button", { name: /ajustar saldo/i }));
+    return within(await screen.findByRole("dialog"));
+  };
+
+  it("el admin pone el saldo real del juego, ve la diferencia y lo guarda", async () => {
+    const llamadas = instalarApi({
+      ...RUTAS,
+      "POST /api/balance/ajustes": (llamada: { cuerpo: { saldo_real: number } }) =>
+        ({ ...AJUSTE, id: 8, saldo_real: llamada.cuerpo.saldo_real }),
+    });
+    montarPagina(<Panel />);
+    const cajon = await abrir();
+    expect(cajon.getByText(/120\.6 M/)).toBeInTheDocument(); // el saldo calculado
+    await userEvent.type(cajon.getByLabelText(/saldo real/i), "121000000");
+    expect(cajon.getByText(/\+446\.5 k/)).toBeInTheDocument();
+    await userEvent.type(cajon.getByLabelText(/nota/i), "Tesoro del juego");
+    await userEvent.click(cajon.getByRole("button", { name: /guardar/i }));
+    await waitFor(() => expect(llamadas.some((l) => l.metodo === "POST")).toBe(true));
+    expect(llamadas.find((l) => l.metodo === "POST")?.cuerpo).toEqual({ saldo_real: 121_000_000, nota: "Tesoro del juego" });
+  });
+
+  it("si el saldo real ya coincide no deja guardar", async () => {
+    instalarApi(RUTAS);
+    montarPagina(<Panel />);
+    const cajon = await abrir();
+    await userEvent.type(cajon.getByLabelText(/saldo real/i), "120553500");
+    expect(cajon.getByText(/ya coincide/i)).toBeInTheDocument();
+    expect(cajon.getByRole("button", { name: /guardar/i })).toBeDisabled();
+  });
+
+  it("muestra los ajustes anteriores y deja borrarlos confirmando", async () => {
+    const llamadas = instalarApi({ ...RUTAS, "DELETE /api/balance/ajustes/7": new Response(null, { status: 204 }) });
+    montarPagina(<Panel />);
+    const cajon = await abrir();
+    expect(await cajon.findByText("depósito sin registrar")).toBeInTheDocument();
+    expect(cajon.getByText(/\+300 k/)).toBeInTheDocument();
+    await userEvent.click(cajon.getByRole("button", { name: /eliminar ajuste/i }));
+    await userEvent.click(cajon.getByRole("button", { name: /confirmar/i }));
+    await waitFor(() => expect(llamadas.some((l) => l.metodo === "DELETE")).toBe(true));
+  });
+
+  it("un general no puede ajustar", async () => {
+    instalarApi(RUTAS);
+    montarPagina(<Panel />, { usuario: USUARIO_GENERAL });
+    await screen.findByTitle("120,553,500");
+    expect(screen.queryByRole("button", { name: /ajustar saldo/i })).not.toBeInTheDocument();
   });
 });
 

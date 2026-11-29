@@ -5,6 +5,7 @@ import { guardarArchivo } from "../util/descargar";
 import { useCliente } from "./ContextoApi";
 import { ErrorApi, type Cliente, type Parametros } from "./cliente";
 import type {
+  AjusteSaldo,
   Alerta, CategoriaGasto, CategoriaIngreso, CategoriaObjeto, Ciudad, Comparacion, Gasto, Ingreso,
   NuevaAsignacion, NuevaVenta, NuevoGasto, NuevoIngreso, PagoSemanal,
   NuevoSeguimiento, ObjetoCatalogo, PuntoBalance, Reportes, ResultadoImportacion, SaldoInicial,
@@ -245,6 +246,29 @@ export function useImportarGastos() {
   return useMutation({
     mutationFn: (archivo: File) => c.subir<ResultadoImportacion>("/api/gastos/importar", archivo),
     onSuccess: () => invalidar("gastos", "reportes", "evolucion"),
+  });
+}
+
+export function useAjustes() {
+  const c = useCliente();
+  return useQuery({ queryKey: ["ajustes"], queryFn: () => c.get<AjusteSaldo[]>("/api/balance/ajustes") });
+}
+
+export function useAjustarSaldo() {
+  const c = useCliente();
+  const invalidar = useInvalidar();
+  return useMutation({
+    mutationFn: (datos: { saldo_real: number; nota: string }) => c.post<AjusteSaldo>("/api/balance/ajustes", datos),
+    onSuccess: () => invalidar("ajustes", "evolucion"),
+  });
+}
+
+export function useEliminarAjuste() {
+  const c = useCliente();
+  const invalidar = useInvalidar();
+  return useMutation({
+    mutationFn: (id: number) => c.delete(`/api/balance/ajustes/${id}`),
+    onSuccess: () => invalidar("ajustes", "evolucion"),
   });
 }
 

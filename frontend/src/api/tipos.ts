@@ -139,7 +139,18 @@ export interface PuntoBalance {
   fecha: string;
   ingresos: number;
   gastos: number;
+  ajustes: number; // correcciones manuales del saldo ese día (con signo)
   saldo: number;
+}
+
+/** Corrección manual: el saldo real del tesoro no cuadraba con el calculado. */
+export interface AjusteSaldo {
+  id: number;
+  saldo_real: number;
+  saldo_calculado: number;
+  diferencia: number; // saldo_real - saldo_calculado
+  nota: string;
+  fecha: string;
 }
 
 export interface GananciaObjeto {

@@ -77,8 +77,8 @@ describe("/balance", () => {
     const api = apiFalsa({
       saldoInicial: async () => ({ monto: 120_000_000, fecha: "2026-11-25" }),
       evolucion: async () => [
-        { fecha: "2026-11-24", ingresos: 1, gastos: 1, saldo: 119_000_000 },
-        { fecha: "2026-11-25", ingresos: 2, gastos: 1, saldo: 120_553_500 },
+        { fecha: "2026-11-24", ingresos: 1, gastos: 1, ajustes: 0, saldo: 119_000_000 },
+        { fecha: "2026-11-25", ingresos: 2, gastos: 1, ajustes: 0, saldo: 120_553_500 },
       ],
       reportes: async () => ({ ...SIN_REPORTE, ventas_netas: 2_000_000, gastos_totales: 450_000, resultado: 1_550_000 }),
     });

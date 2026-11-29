@@ -329,3 +329,7 @@ input:disabled, select:disabled { opacity: 0.5; cursor: not-allowed; }
 .paginacion__botones { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .paginacion__botones .boton { min-width: 34px; justify-content: center; }
 .paginacion__hueco { padding: 0 4px; color: var(--texto-3, inherit); }
+
+/* ---------- Reportes: gastos del periodo ---------- */
+.estadisticas--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; }
+@media (max-width: 900px) { .estadisticas--4 { grid-template-columns: 1fr 1fr; } }

@@ -2,10 +2,13 @@ import { useMemo, useState } from "react";
 import { useDescargar, useReportes } from "../api/consultas";
 import { CATEGORIAS_GASTO } from "../api/tipos";
 import { CargaFallida } from "../componentes/CargaFallida";
+import { GastosDelPeriodo } from "../componentes/GastosDelPeriodo";
 import { GraficaBarras, GraficaDona } from "../componentes/Graficas";
 import { Bloque, Plata, Vacio } from "../ui/Bloque";
 import { Icono } from "../ui/Icono";
 import { diaLocalHaceDias, etiquetaCalidad, finDelDia, inicioDelDia, plataCompleta, plataCorta } from "../util/formato";
+
+const CUANTOS_CAROS = 5;
 
 const ATAJOS = [
   { texto: "7 días", dias: 7 },
@@ -34,6 +37,12 @@ export function Reportes() {
   const datos = reportes.data;
   const bruto = datos?.ganancia_por_objeto.reduce((suma, g) => suma + g.bruto, 0) ?? 0;
   const parteEnImpuestos = datos && bruto > 0 ? (datos.impuestos.total / bruto) * 100 : 0;
+  // Los más caros por unidad: precio promedio al que se vendió cada objeto.
+  const precioUnitario = (g: { bruto: number; unidades: number }) => Math.round(g.bruto / g.unidades);
+  const masCaros = useMemo(
+    () => [...(datos?.ganancia_por_objeto ?? [])].sort((a, b) => precioUnitario(b) - precioUnitario(a)).slice(0, CUANTOS_CAROS),
+    [datos],
+  );
 
   return (
     <div className="pila pila--grande">
@@ -108,27 +117,30 @@ export function Reportes() {
             <GraficaDona datos={datos.gastos_por_categoria.map((g) => ({ nombre: CATEGORIAS_GASTO[g.categoria], valor: g.monto }))} />
           </Bloque>
 
-          <Bloque titulo="Ganancia por objeto" columnas={12}>
+          <GastosDelPeriodo periodo={periodo} />
+
+          <Bloque titulo={`Los ${CUANTOS_CAROS} objetos más caros vendidos`} columnas={12}>
             {datos.ganancia_por_objeto.length === 0 ? (
               <Vacio titulo="Sin ventas en este periodo" />
             ) : (
               <>
                 <GraficaBarras
-                  datos={datos.ganancia_por_objeto.slice(0, 8).map((g) => ({
+                  titulo="Precio por unidad" etiqueta="Precio por unidad"
+                  datos={masCaros.map((g) => ({
                     nombre: `${g.objeto.nombre ?? g.objeto.base_id} ${g.objeto.etiqueta}`,
-                    valor: g.neto,
+                    valor: precioUnitario(g),
                   }))}
                 />
                 <div className="tabla-envoltorio">
                   <table className="tabla">
                     <thead>
                       <tr>
-                        <th>Objeto</th><th className="num">Unidades</th><th className="num">Bruto</th>
-                        <th className="num">Impuesto</th><th className="num">Tarifa</th><th className="num">Neto</th>
+                        <th>Objeto</th><th className="num">Precio por unidad</th><th className="num">Unidades</th>
+                        <th className="num">Bruto</th><th className="num">Neto</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {datos.ganancia_por_objeto.map((g) => (
+                      {masCaros.map((g) => (
                         <tr key={`${g.objeto.base_id}-${g.objeto.encantamiento}-${g.objeto.calidad}`}>
                           <td>
                             <div className="tabla__objeto">
@@ -136,17 +148,21 @@ export function Reportes() {
                               <span className="lista__detalle">{g.objeto.etiqueta} · {etiquetaCalidad(g.objeto.calidad)}</span>
                             </div>
                           </td>
+                          <td className="num">{plataCompleta(precioUnitario(g))}</td>
                           <td className="num">{g.unidades}</td>
                           <td className="num">{plataCompleta(g.bruto)}</td>
-                          <td className="num">{plataCompleta(g.impuesto)}</td>
-                          <td className="num">{plataCompleta(g.tarifa_publicacion)}</td>
                           <td className="num"><Plata valor={g.neto} tamano="chica" /></td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
-                <p className="nota">Es el neto de las ventas de cada objeto: el gremio no registra cuánto costó comprarlo, así que no resta costos.</p>
+                <p className="nota">
+                  {datos.ganancia_por_objeto.length > CUANTOS_CAROS
+                    ? `Los ${CUANTOS_CAROS} más caros de ${datos.ganancia_por_objeto.length} objetos vendidos, por precio promedio por unidad. `
+                    : "Ordenados por precio promedio por unidad. "}
+                  La lista completa sale en Exportar CSV o Excel.
+                </p>
               </>
             )}
           </Bloque>

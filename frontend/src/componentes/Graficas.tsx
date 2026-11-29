@@ -47,15 +47,17 @@ export function GraficaBalance({ puntos, llena }: { puntos: PuntoBalance[]; llen
   );
 }
 
-/** Barras horizontales: lo que dejó cada objeto, de mayor a menor. */
-export function GraficaBarras({ datos }: { datos: DatoDona[] }) {
+/** Barras horizontales, de mayor a menor (por defecto, lo que dejó cada objeto). */
+export function GraficaBarras({
+  datos, titulo = "Ganancia por objeto", etiqueta = "Neto",
+}: { datos: DatoDona[]; titulo?: string; etiqueta?: string }) {
   if (datos.length === 0) return null;
   return (
     <div
       className="grafica"
       style={{ height: 36 + datos.length * 40 }}
       role="img"
-      aria-label={`Ganancia por objeto: ${datos.map((d) => `${d.nombre} ${plataCorta(d.valor)}`).join(", ")}`}
+      aria-label={`${titulo}: ${datos.map((d) => `${d.nombre} ${plataCorta(d.valor)}`).join(", ")}`}
     >
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={datos} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 0 }}>
@@ -65,8 +67,31 @@ export function GraficaBarras({ datos }: { datos: DatoDona[] }) {
             type="category" dataKey="nombre" width={190} tick={EJE} tickLine={false} axisLine={false}
             tickFormatter={(nombre: string) => (nombre.length > 28 ? `${nombre.slice(0, 27)}…` : nombre)}
           />
-          <Tooltip {...TOOLTIP} cursor={{ fill: "var(--superficie-3)", opacity: 0.4 }} formatter={(valor) => [plataCompleta(Number(valor)), "Neto"]} />
+          <Tooltip {...TOOLTIP} cursor={{ fill: "var(--superficie-3)", opacity: 0.4 }} formatter={(valor) => [plataCompleta(Number(valor)), etiqueta]} />
           <Bar dataKey="valor" fill="var(--acento)" radius={[0, 8, 8, 0]} barSize={20} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+/** Lo gastado cada día (fecha "AAAA-MM-DD"), en columnas. */
+export function GraficaGastosDiarios({ puntos }: { puntos: { fecha: string; monto: number }[] }) {
+  if (puntos.length === 0) return null;
+  const datos = puntos.map((p) => ({ ...p, etiqueta: diaCorto(p.fecha) }));
+  return (
+    <div
+      className="grafica"
+      role="img"
+      aria-label={`Gastos por día: ${datos.map((d) => `${d.etiqueta} ${plataCorta(d.monto)}`).join(", ")}`}
+    >
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={datos} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+          <CartesianGrid stroke="var(--borde)" vertical={false} />
+          <XAxis dataKey="etiqueta" tick={EJE} tickLine={false} axisLine={false} minTickGap={16} />
+          <YAxis tick={EJE} tickLine={false} axisLine={false} width={60} tickFormatter={plataCorta} />
+          <Tooltip {...TOOLTIP} cursor={{ fill: "var(--superficie-3)", opacity: 0.4 }} formatter={(valor) => [plataCompleta(Number(valor)), "Gastado"]} />
+          <Bar dataKey="monto" fill="var(--negativo, var(--c2))" radius={[6, 6, 0, 0]} maxBarSize={36} />
         </BarChart>
       </ResponsiveContainer>
     </div>

@@ -149,4 +149,21 @@ PRAGMA user_version = 4;
 COMMIT;
 """
 
-MIGRACIONES: tuple[str, ...] = (_V1, _V2, _V3, _V4)
+# Correcciones manuales del saldo cuando el tesoro del juego no cuadra con lo calculado.
+_V5 = """
+BEGIN;
+
+CREATE TABLE ajustes_saldo (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    saldo_real  INTEGER NOT NULL CHECK (saldo_real >= 0),
+    diferencia  INTEGER NOT NULL CHECK (diferencia <> 0),
+    fecha       TEXT    NOT NULL,
+    nota        TEXT    NOT NULL DEFAULT ''
+);
+CREATE INDEX ix_ajustes_saldo_fecha ON ajustes_saldo (fecha);
+
+PRAGMA user_version = 5;
+COMMIT;
+"""
+
+MIGRACIONES: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5)

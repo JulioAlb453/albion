@@ -1,5 +1,6 @@
 from datetime import UTC, date, datetime, time
 
+from src.balance.domain.ports.i_ajuste_saldo_repository import IAjusteSaldoRepository
 from src.balance.domain.entities.punto_balance import PuntoBalance
 from src.balance.domain.ports.i_saldo_inicial_repository import ISaldoInicialRepository
 from src.balance.domain.services.calculadora_balance import calcular_evolucion
@@ -20,7 +21,9 @@ class ObtenerEvolucionBalance:
         reloj: IReloj,
         ingresos: IIngresoRepository,
         pagos: IPagoSemanalRepository,
+        ajustes: IAjusteSaldoRepository | None = None,
     ):
+        self._ajustes = ajustes
         self._ingresos = ingresos
         self._pagos = pagos
         self._saldos = saldos
@@ -37,6 +40,7 @@ class ObtenerEvolucionBalance:
         gastos = await self._gastos.list(FiltroGastos(desde=desde))
         ingresos = await self._ingresos.list(FiltroIngresos(desde=desde))
         pagos = await self._pagos.list(FiltroPagos(pagado_desde=desde))
+        ajustes = await self._ajustes.list(desde) if self._ajustes else []
         return calcular_evolucion(
-            saldo, ventas, gastos, hasta or self._reloj.ahora().date(), ingresos=ingresos, pagos=pagos
+            saldo, ventas, gastos, hasta or self._reloj.ahora().date(), ingresos=ingresos, pagos=pagos, ajustes=ajustes
         )

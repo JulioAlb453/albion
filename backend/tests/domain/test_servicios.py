@@ -6,6 +6,7 @@ import pytest
 from src.alertas.domain.entities.alerta import Alerta
 from src.alertas.domain.entities.seguimiento import Seguimiento
 from src.alertas.domain.services.evaluador_alertas import evaluar
+from src.balance.domain.entities.ajuste_saldo import AjusteSaldo
 from src.balance.domain.entities.saldo_inicial import SaldoInicial
 from src.balance.domain.services.calculadora_balance import calcular_evolucion
 from src.core.domain.errors import ErrorDominio
@@ -114,6 +115,32 @@ class TestBalance:
         inicio = SaldoInicial(120_000_000, date(2026, 11, 25))
         puntos = calcular_evolucion(inicio, [], [], hasta=date(2026, 11, 26))
         assert len(puntos) == 2 and puntos[-1].saldo == 120_000_000
+
+    def test_un_ajuste_corrige_el_saldo_desde_su_dia_sin_contar_como_ingreso_ni_gasto(self):
+        inicio = SaldoInicial(120_000_000, date(2026, 11, 25))
+        ajustes = [
+            AjusteSaldo(saldo_real=121_000_000, diferencia=1_000_000, fecha=datetime(2026, 11, 26, 20)),
+            AjusteSaldo(saldo_real=120_700_000, diferencia=-300_000, fecha=datetime(2026, 11, 27, 8)),
+            AjusteSaldo(saldo_real=1, diferencia=-5, fecha=datetime(2026, 11, 20)),  # anterior al saldo inicial
+        ]
+        puntos = calcular_evolucion(inicio, [], [], ajustes=ajustes)
+        assert [(p.fecha.day, p.ingresos, p.gastos, p.ajustes, p.saldo) for p in puntos] == [
+            (25, 0, 0, 0, 120_000_000), (26, 0, 0, 1_000_000, 121_000_000), (27, 0, 0, -300_000, 120_700_000)
+        ]
+
+
+class TestAjusteSaldo:
+    def test_el_saldo_real_no_puede_ser_negativo(self):
+        with pytest.raises(ErrorDominio):
+            AjusteSaldo(saldo_real=-1, diferencia=-10, fecha=AHORA)
+
+    def test_un_ajuste_sin_diferencia_no_tiene_sentido(self):
+        with pytest.raises(ErrorDominio, match="coincide"):
+            AjusteSaldo(saldo_real=100, diferencia=0, fecha=AHORA)
+
+    def test_sabe_el_saldo_que_se_habia_calculado_y_limpia_la_nota(self):
+        ajuste = AjusteSaldo(saldo_real=100, diferencia=-20, fecha=AHORA, nota=" faltó un depósito ")
+        assert (ajuste.saldo_calculado, ajuste.nota) == (120, "faltó un depósito")
 
 
 class TestEvaluadorAlertas:

@@ -13,10 +13,12 @@ from src.alertas.application.revisar_alertas_use_case import RevisarAlertas
 from src.alertas.domain.ports.i_notificador_alertas import INotificadorAlertas
 from src.alertas.infrastructure.sqlite_alerta_repository import SqliteAlertaRepository
 from src.alertas.infrastructure.sqlite_seguimiento_repository import SqliteSeguimientoRepository
+from src.balance.application.ajustes_saldo import AjustarSaldo, EliminarAjuste, ListarAjustes
 from src.balance.application.configurar_saldo_inicial_use_case import ConfigurarSaldoInicial
 from src.balance.application.obtener_evolucion_balance_use_case import ObtenerEvolucionBalance
 from src.balance.application.obtener_reportes_use_case import ObtenerReportes
 from src.balance.application.obtener_saldo_inicial_use_case import ObtenerSaldoInicial
+from src.balance.infrastructure.sqlite_ajuste_saldo_repository import SqliteAjusteSaldoRepository
 from src.balance.infrastructure.sqlite_saldo_inicial_repository import SqliteSaldoInicialRepository
 from src.bootstrap.configuracion import Configuracion
 from src.core.domain.ports.i_reloj import IReloj
@@ -128,7 +130,11 @@ class Contenedor:
 
         self.configurar_saldo_inicial = ConfigurarSaldoInicial(saldos)
         self.obtener_saldo_inicial = ObtenerSaldoInicial(saldos)
-        self.obtener_evolucion = ObtenerEvolucionBalance(saldos, ventas, gastos, reloj, ingresos, pagos)
+        ajustes = SqliteAjusteSaldoRepository(db)
+        self.obtener_evolucion = ObtenerEvolucionBalance(saldos, ventas, gastos, reloj, ingresos, pagos, ajustes)
+        self.ajustar_saldo = AjustarSaldo(ajustes, self.obtener_evolucion, reloj)
+        self.listar_ajustes = ListarAjustes(ajustes)
+        self.eliminar_ajuste = EliminarAjuste(ajustes)
         self.obtener_reportes = ObtenerReportes(ventas, gastos, ingresos, pagos)
 
         self.crear_seguimiento = CrearSeguimiento(seguimientos)

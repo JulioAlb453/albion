@@ -126,7 +126,7 @@ class TestBalance:
         respuesta = await entorno.cliente.get("/api/balance/evolucion", headers=general)
         # 120.000.000 + 960.000 (directa) + 93.500 (orden) - 500.000 (gasto)
         assert respuesta.json() == [
-            {"fecha": "2026-11-25", "ingresos": 1_053_500, "gastos": 500_000, "saldo": 120_553_500}
+            {"fecha": "2026-11-25", "ingresos": 1_053_500, "gastos": 500_000, "ajustes": 0, "saldo": 120_553_500}
         ]
 
     async def test_reportes_resumen_con_nombres(self, entorno):

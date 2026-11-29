@@ -1,8 +1,9 @@
 from collections.abc import Mapping
-from datetime import date
+from datetime import date, datetime
 
 from pydantic import BaseModel, Field
 
+from src.balance.domain.entities.ajuste_saldo import AjusteSaldo
 from src.balance.domain.entities.punto_balance import PuntoBalance
 from src.balance.domain.entities.reportes import GananciaObjeto, Reportes
 from src.core.infrastructure.http.esquemas import ObjetoOut, objeto_out
@@ -15,15 +16,39 @@ class SaldoInicialIO(BaseModel):
     fecha: date
 
 
+class AjusteIn(BaseModel):
+    saldo_real: int = Field(ge=0)  # lo que muestra el tesoro del gremio en el juego
+    nota: str = Field(default="", max_length=200)
+
+
+class AjusteOut(BaseModel):
+    id: int
+    saldo_real: int
+    saldo_calculado: int
+    diferencia: int
+    nota: str
+    fecha: datetime
+
+    @classmethod
+    def desde(cls, a: AjusteSaldo) -> "AjusteOut":
+        return cls(
+            id=a.id, saldo_real=a.saldo_real, saldo_calculado=a.saldo_calculado,
+            diferencia=a.diferencia, nota=a.nota, fecha=a.fecha,
+        )
+
+
 class PuntoBalanceOut(BaseModel):
     fecha: date
     ingresos: int  # ventas netas y otros ingresos del día
     gastos: int
+    ajustes: int  # correcciones manuales del saldo ese día (con signo)
     saldo: int  # saldo al cierre del día
 
     @classmethod
     def desde(cls, punto: PuntoBalance) -> "PuntoBalanceOut":
-        return cls(fecha=punto.fecha, ingresos=punto.ingresos, gastos=punto.gastos, saldo=punto.saldo)
+        return cls(
+            fecha=punto.fecha, ingresos=punto.ingresos, gastos=punto.gastos, ajustes=punto.ajustes, saldo=punto.saldo
+        )
 
 
 class GananciaObjetoOut(BaseModel):

@@ -2,6 +2,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 from datetime import date, timedelta
 
+from src.balance.domain.entities.ajuste_saldo import AjusteSaldo
 from src.balance.domain.entities.punto_balance import PuntoBalance
 from src.balance.domain.entities.saldo_inicial import SaldoInicial
 from src.gastos.domain.entities.gasto import Gasto
@@ -17,6 +18,7 @@ def calcular_evolucion(
     hasta: date | None = None,
     ingresos: Iterable[Ingreso] = (),
     pagos: Iterable[PagoSemanal] = (),
+    ajustes: Iterable[AjusteSaldo] = (),
 ) -> list[PuntoBalance]:
     """Saldo al cierre de cada día, desde la fecha del saldo inicial.
 
@@ -40,7 +42,13 @@ def calcular_evolucion(
         if pago.fecha_pago is not None and pago.fecha_pago.date() >= inicio:
             gastos_por_dia[pago.fecha_pago.date()] += pago.pagado
 
-    fin = max([inicio, *ingresos_por_dia, *gastos_por_dia])
+    # Un ajuste mueve el saldo pero no es ingreso ni gasto: no entra en los reportes.
+    ajustes_por_dia: dict[date, int] = defaultdict(int)
+    for ajuste in ajustes:
+        if ajuste.fecha.date() >= inicio:
+            ajustes_por_dia[ajuste.fecha.date()] += ajuste.diferencia
+
+    fin = max([inicio, *ingresos_por_dia, *gastos_por_dia, *ajustes_por_dia])
     if hasta is not None:
         fin = max(hasta, inicio)
 
@@ -48,7 +56,7 @@ def calcular_evolucion(
     saldo = saldo_inicial.monto
     dia = inicio
     while dia <= fin:
-        saldo += ingresos_por_dia[dia] - gastos_por_dia[dia]
-        puntos.append(PuntoBalance(dia, ingresos_por_dia[dia], gastos_por_dia[dia], saldo))
+        saldo += ingresos_por_dia[dia] - gastos_por_dia[dia] + ajustes_por_dia[dia]
+        puntos.append(PuntoBalance(dia, ingresos_por_dia[dia], gastos_por_dia[dia], saldo, ajustes_por_dia[dia]))
         dia += timedelta(days=1)
     return puntos

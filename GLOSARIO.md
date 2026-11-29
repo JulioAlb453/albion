@@ -49,7 +49,8 @@ Términos tal como los usa el código. Si un término cambia de significado, se 
 | **No reclamado** | Lo que un miembro no cobró de su pago semanal cuando terminó el domingo. Se queda en el gremio. | `PagoSemanal.no_reclamado` |
 | **Reequipamiento** | *Regear*: reponer el equipo que los miembros pierden en combate. | `CategoriaGasto.REEQUIPAMIENTO_BUILDS` |
 | **Saldo inicial** | Plata del gremio el día en que empieza el registro (120 M). Los movimientos anteriores ya están contados en él. | `SaldoInicial` |
-| **Punto de balance** | Ingresos netos, gastos y saldo al cierre de un día. | `PuntoBalance` |
+| **Ajuste de saldo** | Corrección manual cuando el tesoro del juego no cuadra con el saldo calculado: se pone el saldo real y se guarda la diferencia. Mueve el saldo, pero no cuenta como ingreso ni gasto en los reportes. | `AjusteSaldo` |
+| **Punto de balance** | Ingresos netos, gastos, ajustes y saldo al cierre de un día. | `PuntoBalance` |
 
 ## Alertas y usuarios
 

@@ -5,6 +5,7 @@ import { CargaFallida } from "../componentes/CargaFallida";
 import { DialogoImportar } from "../componentes/DialogoImportar";
 import { FormularioCorregirVenta } from "../componentes/FormularioCorregirVenta";
 import { OtrosIngresos } from "../componentes/OtrosIngresos";
+import { ResumenSemanal } from "../componentes/ResumenSemanal";
 import { useSesion } from "../sesion/ContextoSesion";
 import { useAvisos } from "../ui/Avisos";
 import { Bloque, Plata, Vacio } from "../ui/Bloque";
@@ -124,7 +125,7 @@ export function Ventas() {
           </Vacio>
         ) : (
           <div className="tabla-envoltorio">
-            <table className="tabla">
+            <table className="tabla" aria-label="Ventas registradas">
               <thead>
                 <tr>
                   <th>Fecha</th><th>Objeto</th><th>Ciudad</th><th>Tipo</th>
@@ -207,6 +208,7 @@ export function Ventas() {
         importar={(archivo) => importar.mutateAsync(archivo)}
         descargarPlantilla={() => void descargar("/api/ventas/plantilla")}
       />
+      <ResumenSemanal />
       <OtrosIngresos />
 
       <Cajon abierto={corrigiendo !== null} titulo="Corregir venta" alCerrar={() => setCorrigiendo(null)}>

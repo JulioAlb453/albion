@@ -8,8 +8,9 @@ import { Cajon } from "../ui/Cajon";
 import { Icono } from "../ui/Icono";
 import { Paginacion, usePaginacion } from "../ui/Paginacion";
 import { diaCorto, fechaHora, plataCorta } from "../util/formato";
-import { etiquetaSemana, hoyServidor, lunesDe, moverSemanas } from "../util/semana";
+import { etiquetaSemana, hoyServidor, lunesDe } from "../util/semana";
 import { CargaFallida } from "./CargaFallida";
+import { SelectorSemana } from "./SelectorSemana";
 
 const TONO: Record<EstadoPago, "aviso" | "info" | "positivo" | "negativo"> = {
   pendiente: "aviso", parcial: "info", pagado: "positivo", no_reclamado: "negativo",
@@ -40,7 +41,6 @@ export function PagosSemanales() {
   const asignado = filas.reduce((s, p) => s + p.monto, 0);
   const pagado = filas.reduce((s, p) => s + p.pagado, 0);
   const noReclamado = filas.reduce((s, p) => s + p.no_reclamado, 0);
-  const esActual = semana === lunesDe(hoyServidor());
 
   const borrar = (id: number) => {
     if (confirmando !== id) return setConfirmando(id);
@@ -63,21 +63,7 @@ export function PagosSemanales() {
         ) : undefined
       }
     >
-      <div className="semana">
-        <button type="button" className="boton boton--fantasma boton--icono" aria-label="Semana anterior" onClick={() => setSemana(moverSemanas(semana, -1))}>
-          <span aria-hidden="true">‹</span>
-        </button>
-        <div className="semana__titulo">
-          <strong>{etiquetaSemana(semana)}</strong>
-          <span className="texto-3">{esActual ? "Semana actual" : "Lunes a domingo, hora del servidor"}</span>
-        </div>
-        <button type="button" className="boton boton--fantasma boton--icono" aria-label="Semana siguiente" onClick={() => setSemana(moverSemanas(semana, 1))}>
-          <span aria-hidden="true">›</span>
-        </button>
-        {!esActual && (
-          <button type="button" className="boton boton--chico" onClick={() => setSemana(lunesDe(hoyServidor()))}>Ir a la actual</button>
-        )}
-      </div>
+      <SelectorSemana semana={semana} alCambiar={setSemana} />
 
       {pagos.isError ? (
         <CargaFallida que="los pagos" error={pagos.error} alReintentar={() => void pagos.refetch()} />

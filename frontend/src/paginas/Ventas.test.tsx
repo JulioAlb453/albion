@@ -16,6 +16,7 @@ const VENTAS = [
 const RUTAS = {
   "GET /api/ventas": VENTAS,
   "GET /api/ingresos": [],
+  "GET /api/reportes": { ganancia_por_objeto: [], impuestos: { impuesto_venta: 0, tarifa_publicacion: 0, total: 0 }, gastos_por_categoria: [], ventas_netas: 0, gastos_totales: 0, ingresos_extra: 0, ingresos_por_categoria: [], pagos_semanales: 0, resultado: 0 },
   "DELETE /api/ventas/1": new Response(null, { status: 204 }),
 };
 const ultima = (llamadas: ReturnType<typeof instalarApi>, ruta = "/api/ventas") => llamadas.filter((l) => l.ruta === ruta).at(-1)!;
@@ -24,7 +25,7 @@ describe("lista", () => {
   it("muestra cada venta con su objeto, ciudad, tipo y neto, y los totales", async () => {
     instalarApi(RUTAS);
     montarPagina(<Ventas />);
-    const tabla = await screen.findByRole("table");
+    const tabla = await screen.findByRole("table", { name: "Ventas registradas" });
     const filas = within(tabla).getAllByRole("row");
     expect(filas).toHaveLength(1 + 2 + 1); // encabezado, dos ventas y totales
     // la más reciente arriba (la API las manda de la más vieja a la más nueva)
@@ -40,7 +41,7 @@ describe("lista", () => {
   it("cada venta dice su encantamiento y su calidad, con la imagen del objeto", async () => {
     instalarApi(RUTAS);
     const { container } = montarPagina(<Ventas />);
-    const tabla = await screen.findByRole("table");
+    const tabla = await screen.findByRole("table", { name: "Ventas registradas" });
     const [, armadura, espada] = within(tabla).getAllByRole("row");
     expect(within(espada!).getByText(/encantamiento \.2/i)).toBeInTheDocument();
     expect(within(espada!).getByText(/sobresaliente/i)).toBeInTheDocument();
@@ -67,12 +68,12 @@ describe("paginación", () => {
   const MUCHAS = Array.from({ length: 40 }, (_, n) =>
     venta({ id: n + 1, neto: 1, fecha: `2026-11-${String(Math.floor(n / 2) + 1).padStart(2, "0")}T${n % 2 ? "18" : "10"}:00:00Z` }),
   );
-  const filasDeVentas = () => within(screen.getByRole("table")).getAllByRole("row").slice(1, -1);
+  const filasDeVentas = () => within(screen.getByRole("table", { name: "Ventas registradas" })).getAllByRole("row").slice(1, -1);
 
   it("muestra 15 por página y los totales cubren todas", async () => {
     instalarApi({ ...RUTAS, "GET /api/ventas": MUCHAS });
     montarPagina(<Ventas />);
-    await screen.findByRole("table");
+    await screen.findByRole("table", { name: "Ventas registradas" });
     expect(filasDeVentas()).toHaveLength(15);
     expect(screen.getByText(/40 ventas/i)).toBeInTheDocument();
     expect(screen.getByTitle("40")).toBeInTheDocument();
@@ -86,7 +87,7 @@ describe("paginación", () => {
   it("cambiar un filtro vuelve a la primera página", async () => {
     instalarApi({ ...RUTAS, "GET /api/ventas": MUCHAS });
     montarPagina(<Ventas />);
-    await screen.findByRole("table");
+    await screen.findByRole("table", { name: "Ventas registradas" });
     await userEvent.click(screen.getByRole("button", { name: "Página siguiente" }));
     expect(screen.getByRole("button", { name: "Página 2" })).toHaveAttribute("aria-current", "page");
     await userEvent.selectOptions(screen.getByLabelText(/ciudad/i), "Caerleon");
@@ -96,7 +97,7 @@ describe("paginación", () => {
   it("con 15 o menos no aparece", async () => {
     instalarApi(RUTAS);
     montarPagina(<Ventas />);
-    await screen.findByRole("table");
+    await screen.findByRole("table", { name: "Ventas registradas" });
     expect(screen.queryByRole("navigation", { name: /paginación/i })).not.toBeInTheDocument();
   });
 });
@@ -105,7 +106,7 @@ describe("filtros", () => {
   it("pide solo lo que se filtra: ciudad, tipo y fechas en hora local", async () => {
     const llamadas = instalarApi(RUTAS);
     montarPagina(<Ventas />);
-    await screen.findByRole("table");
+    await screen.findByRole("table", { name: "Ventas registradas" });
     expect(ultima(llamadas).params).toEqual({});
 
     await userEvent.selectOptions(screen.getByLabelText(/ciudad/i), "Caerleon");
@@ -126,7 +127,7 @@ describe("exportar", () => {
     const respuesta = () => new Response("a,b", { headers: { "content-disposition": 'attachment; filename="ventas-2026-11-25.csv"' } });
     const llamadas = instalarApi({ ...RUTAS, "GET /api/ventas/exportar": respuesta });
     montarPagina(<Ventas />);
-    await screen.findByRole("table");
+    await screen.findByRole("table", { name: "Ventas registradas" });
     await userEvent.selectOptions(screen.getByLabelText(/ciudad/i), "Caerleon");
 
     await userEvent.click(screen.getByRole("button", { name: /exportar csv/i }));
@@ -143,7 +144,7 @@ describe("permisos y acciones", () => {
   it("el admin elimina una venta confirmando en dos pasos", async () => {
     const llamadas = instalarApi(RUTAS);
     montarPagina(<Ventas />);
-    await screen.findByRole("table");
+    await screen.findByRole("table", { name: "Ventas registradas" });
     // la venta 1 (Espada) es la segunda fila, porque la más reciente va arriba
     await userEvent.click(screen.getByRole("button", { name: /eliminar venta de espada/i }));
     expect(llamadas.some((l) => l.metodo === "DELETE")).toBe(false);
@@ -156,7 +157,7 @@ describe("permisos y acciones", () => {
     const corregida = venta({ id: 1, objeto: { ...OBJETO_ESPADA, encantamiento: 3, etiqueta: "T6.3" }, fecha: "2026-11-24T10:00:00Z" });
     const llamadas = instalarApi({ ...RUTAS, "GET /api/catalogo/T6_MAIN_SWORD": ESPADA, "PATCH /api/ventas/1": corregida });
     montarPagina(<Ventas />);
-    await screen.findByRole("table");
+    await screen.findByRole("table", { name: "Ventas registradas" });
     await userEvent.click(screen.getByRole("button", { name: /corregir venta de espada/i }));
     const dialogo = screen.getByRole("dialog", { name: /corregir venta/i });
     const encantamiento = await within(dialogo).findByRole("combobox", { name: /encantamiento/i });
@@ -173,7 +174,7 @@ describe("permisos y acciones", () => {
   it("el admin puede importar (registrar una venta está siempre en la barra superior)", async () => {
     instalarApi(RUTAS);
     montarPagina(<Ventas />);
-    await screen.findByRole("table");
+    await screen.findByRole("table", { name: "Ventas registradas" });
     expect(screen.queryByRole("button", { name: /registrar venta/i })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /^importar$/i }));
     expect(screen.getByRole("dialog", { name: /importar ventas/i })).toBeInTheDocument();
@@ -182,7 +183,7 @@ describe("permisos y acciones", () => {
   it("un general solo consulta y exporta: no ve registrar, importar ni eliminar", async () => {
     instalarApi(RUTAS);
     montarPagina(<Ventas />, { usuario: USUARIO_GENERAL });
-    await screen.findByRole("table");
+    await screen.findByRole("table", { name: "Ventas registradas" });
     expect(screen.queryByRole("button", { name: /registrar venta/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^importar$/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /eliminar venta/i })).not.toBeInTheDocument();

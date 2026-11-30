@@ -333,3 +333,4 @@ input:disabled, select:disabled { opacity: 0.5; cursor: not-allowed; }
 /* ---------- Reportes: gastos del periodo ---------- */
 .estadisticas--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; }
 @media (max-width: 900px) { .estadisticas--4 { grid-template-columns: 1fr 1fr; } }
+ul.estadisticas { list-style: none; padding: 0; margin-top: 0; }

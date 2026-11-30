@@ -10,7 +10,7 @@ import { Bloque, Insignia, Plata, Vacio } from "../ui/Bloque";
 import { Cajon } from "../ui/Cajon";
 import { Icono } from "../ui/Icono";
 import { Paginacion, usePaginacion } from "../ui/Paginacion";
-import { antiguedad, etiquetaCalidad, fechaHora, plataCorta } from "../util/formato";
+import { antiguedad, detalleObjeto, fechaHora, plataCorta } from "../util/formato";
 
 function entero(texto: string | null, defecto: number, minimo: number, maximo: number): number {
   const n = Number(texto);
@@ -89,7 +89,7 @@ export function Alertas() {
                   <li key={s.id} className="lista__fila">
                     <div className="lista__principal">
                       <div className="lista__titulo">{nombre}</div>
-                      <div className="lista__detalle">{s.objeto.etiqueta} · {etiquetaCalidad(s.objeto.calidad)}</div>
+                      <div className="lista__detalle">{detalleObjeto(s.objeto)}</div>
                     </div>
                     <div className="derecha lista__detalle">
                       {s.porcentaje_minimo !== null && <div>+{s.porcentaje_minimo} % sobre {s.ciudad_referencia}</div>}

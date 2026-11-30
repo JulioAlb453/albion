@@ -1,5 +1,6 @@
 import {
   antiguedad,
+  detalleObjeto,
   diaCorto,
   diaLocalHaceDias,
   etiquetaCalidad,
@@ -94,5 +95,12 @@ describe("rango de un día en hora local", () => {
     const fin = new Date(finDelDia("2026-11-25"));
     expect([inicio.getFullYear(), inicio.getMonth(), inicio.getDate(), inicio.getHours(), inicio.getMinutes()]).toEqual([2026, 10, 25, 0, 0]);
     expect([fin.getDate(), fin.getHours(), fin.getMinutes(), fin.getSeconds()]).toEqual([25, 23, 59, 59]);
+  });
+});
+
+describe("detalleObjeto", () => {
+  it("junta tier y calidad, y omite el tier si el objeto no lo lleva", () => {
+    expect(detalleObjeto({ etiqueta: "T6.2", calidad: 4 })).toBe("T6.2 · Sobresaliente");
+    expect(detalleObjeto({ etiqueta: "", calidad: 1 })).toBe("Normal");
   });
 });

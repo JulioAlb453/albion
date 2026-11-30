@@ -82,3 +82,8 @@ export function diaCorto(dia: string): string {
   const [anio, mes, numero] = partes(dia);
   return new Date(anio, mes, numero).toLocaleDateString(LOCAL, { day: "numeric", month: "short" }).replace(".", "");
 }
+
+/** "T6.2 · Sobresaliente"; sin el tier en los objetos que no lo llevan en su id (bienes de lujo, monturas únicas). */
+export function detalleObjeto(objeto: { etiqueta: string; calidad: number }): string {
+  return [objeto.etiqueta, etiquetaCalidad(objeto.calidad)].filter(Boolean).join(" · ");
+}

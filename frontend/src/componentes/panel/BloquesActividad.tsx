@@ -5,7 +5,7 @@ import { opcionesComparacion, useAlertas, useSeguimientos, useVentas } from "../
 import { TIPOS_VENTA, type Seguimiento } from "../../api/tipos";
 import { Bloque, Insignia, Plata, Vacio } from "../../ui/Bloque";
 import { mejorCiudad, opcionGanadora, ventajaSobre } from "../../util/comparacion";
-import { antiguedad, etiquetaCalidad, fechaHora } from "../../util/formato";
+import { antiguedad, detalleObjeto, fechaHora } from "../../util/formato";
 import { CargaFallida } from "../CargaFallida";
 
 function FilaOportunidad({ seguimiento, consulta }: { seguimiento: Seguimiento; consulta: { data?: Parameters<typeof mejorCiudad>[0]; isPending: boolean; isError: boolean } }) {
@@ -19,7 +19,7 @@ function FilaOportunidad({ seguimiento, consulta }: { seguimiento: Seguimiento; 
     <li className="lista__fila">
       <div className="lista__principal">
         <div className="lista__titulo">{objeto.nombre ?? objeto.base_id}</div>
-        <div className="lista__detalle">{objeto.etiqueta} · {etiquetaCalidad(objeto.calidad)}</div>
+        <div className="lista__detalle">{detalleObjeto(objeto)}</div>
       </div>
       {consulta.isPending && <span className="texto-3">Consultando…</span>}
       {consulta.isError && <span className="texto-3">Sin respuesta de la API</span>}
@@ -132,7 +132,7 @@ export function BloqueUltimasVentas() {
                   <td>
                     <div className="tabla__objeto">
                       <span>{venta.objeto.nombre ?? venta.objeto.base_id}</span>
-                      <span className="lista__detalle">{venta.objeto.etiqueta} · {etiquetaCalidad(venta.objeto.calidad)} · ×{venta.cantidad}</span>
+                      <span className="lista__detalle">{detalleObjeto(venta.objeto)} · ×{venta.cantidad}</span>
                     </div>
                   </td>
                   <td>{venta.ciudad}</td>

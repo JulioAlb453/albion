@@ -6,7 +6,7 @@ import { GastosDelPeriodo } from "../componentes/GastosDelPeriodo";
 import { GraficaBarras, GraficaDona } from "../componentes/Graficas";
 import { Bloque, Plata, Vacio } from "../ui/Bloque";
 import { Icono } from "../ui/Icono";
-import { diaLocalHaceDias, etiquetaCalidad, finDelDia, inicioDelDia, plataCompleta, plataCorta } from "../util/formato";
+import { diaLocalHaceDias, detalleObjeto, finDelDia, inicioDelDia, plataCompleta, plataCorta } from "../util/formato";
 
 const CUANTOS_CAROS = 5;
 
@@ -127,7 +127,7 @@ export function Reportes() {
                 <GraficaBarras
                   titulo="Precio por unidad" etiqueta="Precio por unidad"
                   datos={masCaros.map((g) => ({
-                    nombre: `${g.objeto.nombre ?? g.objeto.base_id} ${g.objeto.etiqueta}`,
+                    nombre: `${g.objeto.nombre ?? g.objeto.base_id} ${g.objeto.etiqueta}`.trim(),
                     valor: precioUnitario(g),
                   }))}
                 />
@@ -145,7 +145,7 @@ export function Reportes() {
                           <td>
                             <div className="tabla__objeto">
                               <span>{g.objeto.nombre ?? g.objeto.base_id}</span>
-                              <span className="lista__detalle">{g.objeto.etiqueta} · {etiquetaCalidad(g.objeto.calidad)}</span>
+                              <span className="lista__detalle">{detalleObjeto(g.objeto)}</span>
                             </div>
                           </td>
                           <td className="num">{plataCompleta(precioUnitario(g))}</td>

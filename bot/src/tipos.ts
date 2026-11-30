@@ -44,6 +44,7 @@ export const CATEGORIAS_OBJETO = {
   granja: "Granja",
   mobiliario: "Mobiliario",
   apariencia: "Apariencia",
+  lujo: "Bienes de lujo",
   otro: "Otros",
 } as const;
 export type CategoriaObjeto = keyof typeof CATEGORIAS_OBJETO;

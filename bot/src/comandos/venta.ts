@@ -35,7 +35,7 @@ export const venta: Comando = {
     await i.followUp({
       embeds: [{
         title: "Venta registrada", color: COLOR.bien,
-        description: `**${i.user.globalName || i.user.username}** vendió ${registrada.cantidad} × ${o.nombre ?? o.base_id} ${o.etiqueta} (${etiquetaCalidad(o.calidad)}) en ${registrada.ciudad}.`,
+        description: `**${i.user.globalName || i.user.username}** vendió ${registrada.cantidad} × ${[o.nombre ?? o.base_id, o.etiqueta].filter(Boolean).join(" ")} (${etiquetaCalidad(o.calidad)}) en ${registrada.ciudad}.`,
         fields: [
           { name: "Tipo", value: TIPOS_VENTA[registrada.tipo], inline: true },
           { name: "Bruto", value: plataCorta(registrada.bruto), inline: true },

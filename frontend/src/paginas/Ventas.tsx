@@ -148,7 +148,7 @@ export function Ventas() {
                           <span className="tabla__objeto-texto">
                             <span>{nombre}</span>
                             <span className="lista__detalle">
-                              {venta.objeto.base_id.slice(0, 2)} ·{" "}
+                              {venta.objeto.etiqueta && `${venta.objeto.etiqueta.split(".")[0]} · `}
                               {venta.objeto.encantamiento > 0 ? `Encantamiento .${venta.objeto.encantamiento}` : "Sin encantar"} ·{" "}
                               {etiquetaCalidad(venta.objeto.calidad)}
                             </span>

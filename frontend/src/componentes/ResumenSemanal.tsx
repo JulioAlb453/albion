@@ -4,7 +4,7 @@ import { CATEGORIAS_GASTO } from "../api/tipos";
 import { Bloque, Plata, Vacio } from "../ui/Bloque";
 import { ImagenObjeto } from "../ui/ImagenObjeto";
 import { Paginacion, usePaginacion } from "../ui/Paginacion";
-import { etiquetaCalidad, plataCompleta, plataCorta } from "../util/formato";
+import { detalleObjeto, plataCompleta, plataCorta } from "../util/formato";
 import { domingoDe, hoyServidor, lunesDe } from "../util/semana";
 import { CargaFallida } from "./CargaFallida";
 import { SelectorSemana } from "./SelectorSemana";
@@ -94,7 +94,7 @@ export function ResumenSemanal() {
                             <ImagenObjeto baseId={g.objeto.base_id} encantamiento={g.objeto.encantamiento} calidad={g.objeto.calidad} tamano={36} />
                             <span className="tabla__objeto-texto">
                               <span>{g.objeto.nombre ?? g.objeto.base_id}</span>
-                              <span className="lista__detalle">{g.objeto.etiqueta} · {etiquetaCalidad(g.objeto.calidad)}</span>
+                              <span className="lista__detalle">{detalleObjeto(g.objeto)}</span>
                             </span>
                           </div>
                         </td>

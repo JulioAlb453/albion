@@ -10,6 +10,22 @@ def _como_literal(texto: str) -> str:
     return texto.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
+# Palabras con que el gremio busca lo que el juego nombra de otra forma ("Troncos de pino" es madera).
+_PALABRAS_POR_TIPO = {
+    "WOOD": "madera", "PLANKS": "madera", "FIBER": "fibra", "CLOTH": "tela", "HIDE": "piel cuero",
+    "LEATHER": "cuero", "ORE": "mineral", "METALBAR": "lingote metal", "ROCK": "piedra", "STONEBLOCK": "piedra",
+}
+
+
+def _texto_busqueda(o: Objeto) -> str:
+    extra = []
+    if o.categoria is CategoriaObjeto.RECURSO:
+        extra = [_PALABRAS_POR_TIPO[p] for p in o.base_id.split("_") if p in _PALABRAS_POR_TIPO]
+    elif o.categoria is CategoriaObjeto.LUJO:
+        extra = ["bien de lujo tesoro"]
+    return normalizar(" ".join([o.nombre, *extra]))
+
+
 _COLUMNAS = "base_id, nombre, categoria, tiene_calidad, encantamiento_min, encantamiento_max"
 
 
@@ -25,7 +41,7 @@ class SqliteCatalogoObjetos(ICatalogoObjetos):
     async def reemplazar(self, objetos: list[Objeto]) -> None:
         """Sustituye todo el catálogo de una vez: o queda el nuevo completo o el anterior intacto."""
         filas = [
-            (o.base_id, o.nombre, normalizar(o.nombre), o.categoria.value,
+            (o.base_id, o.nombre, _texto_busqueda(o), o.categoria.value,
              int(bool(o.tiene_calidad)), o.encantamiento_min, o.encantamiento_max)
             for o in objetos
         ]
@@ -50,7 +66,8 @@ class SqliteCatalogoObjetos(ICatalogoObjetos):
             cursor = await conn.execute(
                 f"SELECT {_COLUMNAS} FROM catalogo_objetos "
                 # Agrupa el mismo objeto de distintos tiers: T4_MAIN_SWORD, T5_MAIN_SWORD…
-                f"{donde} ORDER BY substr(base_id, 4), base_id LIMIT ?",
+                f"{donde} ORDER BY CASE WHEN base_id GLOB 'T[1-8]_*' THEN substr(base_id, 4) ELSE base_id END, "
+                "base_id LIMIT ?",
                 [*parametros, limite],
             )
             filas = await cursor.fetchall()

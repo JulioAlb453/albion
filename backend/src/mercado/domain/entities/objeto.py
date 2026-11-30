@@ -17,6 +17,7 @@ class CategoriaObjeto(StrEnum):
     GRANJA = "granja"
     MOBILIARIO = "mobiliario"
     APARIENCIA = "apariencia"
+    LUJO = "lujo"              # bienes de lujo (tesoros)
     OTRO = "otro"
 
 

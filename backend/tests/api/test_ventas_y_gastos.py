@@ -56,7 +56,7 @@ class TestVentas:
         "cambios, texto",
         [
             (dict(tipo="directa", tarifa_extra=500), "tarifa"),
-            (dict(base_id="ESPADA"), "inválido"),
+            (dict(base_id="espada ancha"), "inválido"),
             (dict(encantamiento=2, base_id="T6_MAIN_SWORD@2"), "inválido"),
         ],
     )

@@ -65,7 +65,7 @@ class TestImportarVentas:
         contenido = (
             f"{CABECERA}\n"
             "2026-11-24,T6_MAIN_SWORD,0,1,Lymhurst,directa,1,100\n"
-            "2026-11-24,ESPADA,0,1,Black Market,orden,1,100\n"
+            "2026-11-24,ESPADA ANCHA,0,1,Black Market,orden,1,100\n"
         )
         respuesta = await subir(entorno, "/api/ventas/importar", contenido)
         assert respuesta.status_code == 422

@@ -23,7 +23,10 @@ DATOS = {
             {"@uniquename": "T4_ARMOR_PLATE_SET1", "@shopcategory": "armors", "@maxqualitylevel": "5", "enchantments": ENCANTAMIENTOS},
             {"@uniquename": "T4_BAG", "@shopcategory": "bags", "@maxqualitylevel": "5", "enchantments": ENCANTAMIENTOS},
         ],
-        "mount": {"@uniquename": "T4_MOUNT_HORSE", "@shopcategory": "mounts", "@maxqualitylevel": "5"},
+        "mount": [
+            {"@uniquename": "T4_MOUNT_HORSE", "@shopcategory": "mounts", "@maxqualitylevel": "5"},
+            {"@uniquename": "UNIQUE_MOUNT_BEHEMOTH_GOLD", "@shopcategory": "mounts", "@shopsubcategory1": "battle_mount", "@maxqualitylevel": "1"},
+        ],
         "consumableitem": [
             {"@uniquename": "T4_MEAL_STEW", "@shopcategory": "consumables",
              "enchantments": {"enchantment": [{"@enchantmentlevel": "1"}, {"@enchantmentlevel": "2"}, {"@enchantmentlevel": "3"}]}},
@@ -38,7 +41,14 @@ DATOS = {
             {"@uniquename": "T4_ARTEFACT_2H_BOW_KEEPER", "@shopcategory": "artefacts"},
             {"@uniquename": "T4_OCULTO", "@shopcategory": "other", "@showinmarketplace": "false"},
             {"@uniquename": "T4_SIN_CATEGORIA"},
-            {"@uniquename": "TREASURE_KNOWLEDGE_RARITY1", "@shopcategory": "other"},  # sin tier: no entra
+            # sin tier en el id: entran los bienes de lujo, las fichas y las monturas
+            {"@uniquename": "TREASURE_KNOWLEDGE_RARITY1", "@shopcategory": "other", "@shopsubcategory1": "luxurygoods", "@tier": "4"},
+            {"@uniquename": "QUESTITEM_TOKEN_AVALON", "@shopcategory": "crafting", "@shopsubcategory1": "tokens", "@tier": "6"},
+            {"@uniquename": "QUESTITEM_EXP_TOKEN_D1", "@shopcategory": "other", "@shopsubcategory1": "hardcoreexpeditions"},
+        ],
+        "mountskin": {"@uniquename": "SKIN_HORSE_X"},
+        "consumablefrominventoryitem_unicos": [
+            {"@uniquename": "UNIQUE_UNLOCK_SKIN_HORSE_X", "@shopcategory": "vanity", "@shopsubcategory1": "mounts"},
         ],
         "furnitureitem": {"@uniquename": "T4_FURNITUREITEM_CHEST", "@shopcategory": "furniture"},
     }
@@ -62,8 +72,15 @@ class TestLeerCatalogo:
         assert sorted(por_id(leer_catalogo(DATOS, NOMBRES))) == sorted([
             "T4_MAIN_SWORD", "T4_2H_TOOL_AXE", "T4_CAPE", "T4_ARMOR_PLATE_SET1", "T4_BAG", "T4_MOUNT_HORSE",
             "T4_MEAL_STEW", "T4_SKILLBOOK_STANDARD", "T4_ORE", "T4_ORE_LEVEL2", "T4_ARTEFACT_2H_BOW_KEEPER",
-            "T4_FURNITUREITEM_CHEST",
+            "T4_FURNITUREITEM_CHEST", "TREASURE_KNOWLEDGE_RARITY1", "QUESTITEM_TOKEN_AVALON", "UNIQUE_MOUNT_BEHEMOTH_GOLD",
         ])
+
+    def test_bienes_de_lujo_energia_y_monturas_unicas(self):
+        o = por_id(leer_catalogo(DATOS, NOMBRES))
+        assert o["TREASURE_KNOWLEDGE_RARITY1"].categoria is CategoriaObjeto.LUJO
+        assert o["QUESTITEM_TOKEN_AVALON"].categoria is CategoriaObjeto.RECURSO
+        assert o["UNIQUE_MOUNT_BEHEMOTH_GOLD"].categoria is CategoriaObjeto.MONTURA
+        assert (o["TREASURE_KNOWLEDGE_RARITY1"].tiene_calidad, o["TREASURE_KNOWLEDGE_RARITY1"].encantamiento_max) == (False, 0)
 
     def test_categoria_segun_el_mercado(self):
         o = por_id(leer_catalogo(DATOS, NOMBRES))
@@ -151,6 +168,25 @@ class TestSqliteCatalogoObjetos:
         assert [o.base_id for o in await repo.buscar("")] == [
             "T4_MAIN_AXE", "T4_MAIN_SWORD", "T6_MAIN_SWORD", "T8_MAIN_SWORD"
         ]
+
+    async def test_los_recursos_y_los_bienes_de_lujo_se_hallan_por_su_tipo(self, db):
+        # el juego los llama "Troncos de pino" o "Copa de plata": se buscan como madera o lujo
+        repo = SqliteCatalogoObjetos(db)
+        await repo.reemplazar([
+            Objeto("T4_WOOD", "Troncos de pino", CategoriaObjeto.RECURSO),
+            Objeto("T4_PLANKS", "Tablas de pino", CategoriaObjeto.RECURSO),
+            Objeto("T4_FIBER", "Lino", CategoriaObjeto.RECURSO),
+            Objeto("T4_HIDE", "Pellejo medio", CategoriaObjeto.RECURSO),
+            Objeto("TREASURE_SILVERWARE_RARITY1", "Copa de plata", CategoriaObjeto.LUJO),
+            Objeto("T4_MAIN_SWORD", "Espada ancha del iniciado", ARMA),
+        ])
+        assert [o.base_id for o in await repo.buscar("madera")] == ["T4_PLANKS", "T4_WOOD"]
+        assert [o.base_id for o in await repo.buscar("madera pino")] == ["T4_PLANKS", "T4_WOOD"]
+        assert [o.base_id for o in await repo.buscar("fibra")] == ["T4_FIBER"]
+        assert [o.base_id for o in await repo.buscar("piel")] == ["T4_HIDE"]
+        assert [o.base_id for o in await repo.buscar("lujo")] == ["TREASURE_SILVERWARE_RARITY1"]
+        # el nombre que se muestra no cambia
+        assert (await repo.get_by_base_id("T4_WOOD")).nombre == "Troncos de pino"
 
     async def test_get_by_base_id(self, catalogo):
         assert (await catalogo.get_by_base_id("T4_MAIN_MACE")).nombre == "Adept's Mace"

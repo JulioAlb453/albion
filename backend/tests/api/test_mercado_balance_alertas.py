@@ -80,7 +80,7 @@ class TestComparar:
         assert [(c["ciudad"], c["confiable"]) for c in ciudades] == [("Lymhurst", True), ("Caerleon", False)]
 
     async def test_un_objeto_invalido_da_422(self, entorno):
-        assert (await self.comparar(entorno, base_id="ESPADA")).status_code == 422
+        assert (await self.comparar(entorno, base_id="espada ancha")).status_code == 422
 
     async def test_si_la_api_de_albion_cae_responde_502(self, entorno):
         entorno.precios.fallo = ServicioExternoNoDisponible("La API de Albion no respondió")

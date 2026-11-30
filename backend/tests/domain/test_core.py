@@ -16,6 +16,13 @@ class TestObjetoRef:
         assert ObjetoRef("T6_MAIN_SWORD", 2).api_id == "T6_MAIN_SWORD@2"
         assert ObjetoRef("T6_MAIN_SWORD").api_id == "T6_MAIN_SWORD"
 
+    def test_objetos_sin_tier_en_el_identificador(self):
+        # bienes de lujo, energía avaloniana, monturas únicas: el juego no pone el tier en su id
+        for base_id in ("TREASURE_KNOWLEDGE_RARITY1", "QUESTITEM_TOKEN_AVALON", "UNIQUE_MOUNT_BEHEMOTH_GOLD"):
+            ref = ObjetoRef(base_id)
+            assert (ref.tier, ref.etiqueta, ref.api_id) == (None, "", base_id)
+        assert ObjetoRef.desde_api_id("QUESTITEM_TOKEN_AVALON").base_id == "QUESTITEM_TOKEN_AVALON"
+
     def test_desde_api_id(self):
         ref = ObjetoRef.desde_api_id("T8_ARMOR_PLATE_SET1@3", Calidad.OBRA_MAESTRA)
         assert (ref.base_id, ref.tier, ref.encantamiento, ref.etiqueta) == (
@@ -24,7 +31,7 @@ class TestObjetoRef:
 
     @pytest.mark.parametrize(
         "base_id, encantamiento",
-        [("ESPADA", 0), ("T9_MAIN_SWORD", 0), ("T6_MAIN_SWORD@2", 0), ("T6_MAIN_SWORD", 5)],
+        [("espada", 0), ("", 0), ("T9_MAIN_SWORD", 0), ("T0_MAIN_SWORD", 0), ("T6_MAIN_SWORD@2", 0), ("T6_MAIN_SWORD", 5)],
     )
     def test_rechaza_invalidos(self, base_id, encantamiento):
         with pytest.raises(ErrorDominio):

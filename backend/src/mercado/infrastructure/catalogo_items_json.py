@@ -28,8 +28,11 @@ _POR_SECCION: dict[str, CategoriaObjeto] = {
     "other": CategoriaObjeto.OTRO,
 }
 
-# Solo objetos con tier: el resto (tesoros, paquetes de comercio…) no encaja en `ObjetoRef`.
 _CON_TIER = re.compile(r"^T[1-8]_[A-Z0-9_]+$")
+_ID_VALIDO = re.compile(r"^[A-Z][A-Z0-9_]+$")
+# De los objetos sin tier en el id solo entran estos; el resto son skins, muebles únicos o
+# fichas de eventos que no se comercian en el mercado de las ciudades.
+_SIN_TIER_SUBSECCIONES = {"luxurygoods", "tokens"}
 
 
 def _lista(valor) -> list:
@@ -49,9 +52,15 @@ def _encantamientos(entrada: dict) -> tuple[int, int]:
 def _vendible(entrada: dict) -> CategoriaObjeto | None:
     if entrada.get("@tradable") == "false" or entrada.get("@showinmarketplace") == "false":
         return None
-    if not _CON_TIER.match(entrada.get("@uniquename", "")):
-        return None
-    return _POR_SECCION.get(entrada.get("@shopcategory", ""))
+    base_id = entrada.get("@uniquename", "")
+    seccion = entrada.get("@shopcategory", "")
+    if not _CON_TIER.match(base_id):
+        sin_tier_admitido = seccion == "mounts" or entrada.get("@shopsubcategory1") in _SIN_TIER_SUBSECCIONES
+        if not (_ID_VALIDO.match(base_id) and sin_tier_admitido):
+            return None
+    if entrada.get("@shopsubcategory1") == "luxurygoods":
+        return CategoriaObjeto.LUJO
+    return _POR_SECCION.get(seccion)
 
 
 def _nombres(entradas: Iterable[dict]) -> dict[str, str]:

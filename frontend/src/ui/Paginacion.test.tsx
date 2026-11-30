@@ -1,6 +1,6 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, renderHook, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { numerosDePagina, Paginacion } from "./Paginacion";
+import { numerosDePagina, Paginacion, usePaginacion } from "./Paginacion";
 
 describe("numerosDePagina", () => {
   it("con pocas páginas las muestra todas", () => {
@@ -45,5 +45,33 @@ describe("Paginacion", () => {
   it("si todo cabe en una página no se muestra", () => {
     const { container } = render(<Paginacion pagina={1} total={15} porPagina={15} alCambiar={() => {}} />);
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe("usePaginacion", () => {
+  const filas = Array.from({ length: 40 }, (_, n) => n + 1);
+
+  it("entrega 15 filas por página y lo que necesita el componente", () => {
+    const { result } = renderHook(() => usePaginacion(filas));
+    expect(result.current.visibles).toEqual(filas.slice(0, 15));
+    expect(result.current.paginacion).toMatchObject({ pagina: 1, total: 40, porPagina: 15 });
+    act(() => result.current.paginacion.alCambiar(3));
+    expect(result.current.visibles).toEqual([31, 32, 33, 34, 35, 36, 37, 38, 39, 40]);
+  });
+
+  it("si cambia la clave (los filtros) vuelve a la primera página", () => {
+    const { result, rerender } = renderHook(({ clave }) => usePaginacion(filas, clave), { initialProps: { clave: "a" } });
+    act(() => result.current.paginacion.alCambiar(2));
+    expect(result.current.paginacion.pagina).toBe(2);
+    rerender({ clave: "b" });
+    expect(result.current.paginacion.pagina).toBe(1);
+  });
+
+  it("si se borran filas no se queda en una página vacía", () => {
+    const { result, rerender } = renderHook(({ lista }) => usePaginacion(lista), { initialProps: { lista: filas } });
+    act(() => result.current.paginacion.alCambiar(3));
+    rerender({ lista: filas.slice(0, 30) });
+    expect(result.current.paginacion.pagina).toBe(2);
+    expect(result.current.visibles).toHaveLength(15);
   });
 });

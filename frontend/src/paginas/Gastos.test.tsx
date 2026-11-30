@@ -42,6 +42,23 @@ describe("lista", () => {
   });
 });
 
+describe("paginación", () => {
+  it("muestra 15 gastos por página; el total cubre todos", async () => {
+    const muchos = Array.from({ length: 20 }, (_, n): Gasto => ({
+      id: n + 1, categoria: "otros", descripcion: `Gasto ${n + 1}`, monto: 1_000, fecha: `2026-11-${String(n + 1).padStart(2, "0")}T10:00:00Z`,
+    }));
+    instalarApi({ ...RUTAS, "GET /api/gastos": muchos });
+    montarPagina(<Gastos />);
+    const tabla = await screen.findByRole("table");
+    expect(within(tabla).getAllByRole("row")).toHaveLength(1 + 15 + 1);
+    expect(within(tabla).getByText(/20 gastos/)).toBeInTheDocument();
+    expect(within(tabla).getByTitle("20,000")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Página 2" }));
+    expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(1 + 5 + 1);
+    expect(screen.getByText("16–20 de 20")).toBeInTheDocument();
+  });
+});
+
 describe("filtros y exportación", () => {
   it("filtra por categoría y fechas en hora local", async () => {
     const llamadas = instalarApi(RUTAS);

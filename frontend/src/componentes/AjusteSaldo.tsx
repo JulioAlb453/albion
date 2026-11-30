@@ -1,7 +1,8 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useAjustarSaldo, useAjustes, useEliminarAjuste } from "../api/consultas";
 import { useAvisos } from "../ui/Avisos";
 import { Icono } from "../ui/Icono";
+import { Paginacion, usePaginacion } from "../ui/Paginacion";
 import { fechaHora, plataCompleta, plataCorta, signo } from "../util/formato";
 import { CargaFallida } from "./CargaFallida";
 
@@ -94,17 +95,19 @@ function HistorialAjustes() {
     setConfirmando(null);
   };
 
+  // lo más reciente arriba
+  const filas = useMemo(() => [...(ajustes.data ?? [])].reverse(), [ajustes.data]);
+  const { visibles, paginacion } = usePaginacion(filas);
+
   if (ajustes.isError) {
     return <CargaFallida que="los ajustes" error={ajustes.error} alReintentar={() => void ajustes.refetch()} />;
   }
-  if (!ajustes.isSuccess || ajustes.data.length === 0) return null;
-  // lo más reciente arriba
-  const filas = [...ajustes.data].reverse();
+  if (!ajustes.isSuccess || filas.length === 0) return null;
   return (
     <section>
       <p className="lista__titulo">Ajustes anteriores</p>
       <ul className="lista">
-        {filas.map((a) => (
+        {visibles.map((a) => (
           <li key={a.id} className="lista__fila">
             <span className="lista__principal tabla__objeto">
               <strong className={a.diferencia > 0 ? "positivo" : "negativo"}>{signo(a.diferencia)}</strong>
@@ -124,6 +127,7 @@ function HistorialAjustes() {
           </li>
         ))}
       </ul>
+      <Paginacion {...paginacion} />
     </section>
   );
 }

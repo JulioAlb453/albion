@@ -6,6 +6,7 @@ import { useAvisos } from "../ui/Avisos";
 import { Bloque, Insignia, Plata, Vacio } from "../ui/Bloque";
 import { Cajon } from "../ui/Cajon";
 import { Icono } from "../ui/Icono";
+import { Paginacion, usePaginacion } from "../ui/Paginacion";
 import { diaCorto, fechaHora, plataCorta } from "../util/formato";
 import { etiquetaSemana, hoyServidor, lunesDe, moverSemanas } from "../util/semana";
 import { CargaFallida } from "./CargaFallida";
@@ -35,6 +36,7 @@ export function PagosSemanales() {
   }, [confirmando]);
 
   const filas = pagos.data ?? [];
+  const { visibles, paginacion } = usePaginacion(filas, semana);
   const asignado = filas.reduce((s, p) => s + p.monto, 0);
   const pagado = filas.reduce((s, p) => s + p.pagado, 0);
   const noReclamado = filas.reduce((s, p) => s + p.no_reclamado, 0);
@@ -96,7 +98,7 @@ export function PagosSemanales() {
                 </tr>
               </thead>
               <tbody>
-                {filas.map((p) => (
+                {visibles.map((p) => (
                   <tr key={p.id}>
                     <td>
                       <div className="tabla__objeto">
@@ -142,6 +144,7 @@ export function PagosSemanales() {
               </tfoot>
             </table>
           </div>
+          <Paginacion {...paginacion} />
           {noReclamado > 0 && (
             <p className="nota">
               Se dejaron de cobrar <strong>{plataCorta(noReclamado)}</strong> esta semana: queda para el gremio.

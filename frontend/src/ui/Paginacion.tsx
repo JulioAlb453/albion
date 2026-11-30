@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 type Numero = number | "…";
 
 /**
@@ -63,4 +65,23 @@ export function Paginacion({ pagina, total, porPagina, alCambiar }: Props) {
       </div>
     </nav>
   );
+}
+
+export const POR_PAGINA = 15;
+
+/**
+ * Reparte `filas` en páginas de 15. Cambiar `clave` (por ejemplo, los filtros) vuelve a la primera;
+ * si se borran filas y la página queda vacía, se pasa a la última que tenga algo.
+ */
+export function usePaginacion<T>(filas: readonly T[], clave: unknown = null, porPagina = POR_PAGINA) {
+  const [estado, setEstado] = useState({ clave, numero: 1 });
+  const totalPaginas = Math.max(1, Math.ceil(filas.length / porPagina));
+  const pagina = Math.min(Object.is(estado.clave, clave) ? estado.numero : 1, totalPaginas);
+  return {
+    visibles: filas.slice((pagina - 1) * porPagina, pagina * porPagina),
+    paginacion: {
+      pagina, total: filas.length, porPagina,
+      alCambiar: (numero: number) => setEstado({ clave, numero }),
+    },
+  };
 }

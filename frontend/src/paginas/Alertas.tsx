@@ -9,6 +9,7 @@ import { useAvisos } from "../ui/Avisos";
 import { Bloque, Insignia, Plata, Vacio } from "../ui/Bloque";
 import { Cajon } from "../ui/Cajon";
 import { Icono } from "../ui/Icono";
+import { Paginacion, usePaginacion } from "../ui/Paginacion";
 import { antiguedad, etiquetaCalidad, fechaHora, plataCorta } from "../util/formato";
 
 function entero(texto: string | null, defecto: number, minimo: number, maximo: number): number {
@@ -26,6 +27,8 @@ export function Alertas() {
   const [confirmando, setConfirmando] = useState<number | null>(null);
   const seguimientos = useSeguimientos();
   const alertas = useAlertas(50);
+  const vigilados = usePaginacion(seguimientos.data ?? []);
+  const recientes = usePaginacion(alertas.data ?? []);
   const eliminar = useEliminarSeguimiento();
 
   // Viniendo del botón "Vigilar" del comparador, el formulario se abre solo con el objeto elegido.
@@ -78,33 +81,36 @@ export function Alertas() {
             Elige los objetos que más vendes y la app te avisará cuando convenga venderlos en otra ciudad.
           </Vacio>
         ) : (
-          <ul className="lista">
-            {seguimientos.data.map((s) => {
-              const nombre = s.objeto.nombre ?? s.objeto.base_id;
-              return (
-                <li key={s.id} className="lista__fila">
-                  <div className="lista__principal">
-                    <div className="lista__titulo">{nombre}</div>
-                    <div className="lista__detalle">{s.objeto.etiqueta} · {etiquetaCalidad(s.objeto.calidad)}</div>
-                  </div>
-                  <div className="derecha lista__detalle">
-                    {s.porcentaje_minimo !== null && <div>+{s.porcentaje_minimo} % sobre {s.ciudad_referencia}</div>}
-                    {s.neto_minimo !== null && <div>neto por unidad ≥ {plataCorta(s.neto_minimo)}</div>}
-                  </div>
-                  {usuario.puede_registrar && (
-                    <button
-                      type="button"
-                      className={`boton boton--chico ${confirmando === s.id ? "boton--peligro" : "boton--fantasma"}`}
-                      aria-label={confirmando === s.id ? "Confirmar" : `Dejar de vigilar ${nombre}`}
-                      onClick={() => dejarDeVigilar(s.id)}
-                    >
-                      {confirmando === s.id ? "¿Seguro?" : <Icono nombre="borrar" tamano={16} />}
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <>
+            <ul className="lista">
+              {vigilados.visibles.map((s) => {
+                const nombre = s.objeto.nombre ?? s.objeto.base_id;
+                return (
+                  <li key={s.id} className="lista__fila">
+                    <div className="lista__principal">
+                      <div className="lista__titulo">{nombre}</div>
+                      <div className="lista__detalle">{s.objeto.etiqueta} · {etiquetaCalidad(s.objeto.calidad)}</div>
+                    </div>
+                    <div className="derecha lista__detalle">
+                      {s.porcentaje_minimo !== null && <div>+{s.porcentaje_minimo} % sobre {s.ciudad_referencia}</div>}
+                      {s.neto_minimo !== null && <div>neto por unidad ≥ {plataCorta(s.neto_minimo)}</div>}
+                    </div>
+                    {usuario.puede_registrar && (
+                      <button
+                        type="button"
+                        className={`boton boton--chico ${confirmando === s.id ? "boton--peligro" : "boton--fantasma"}`}
+                        aria-label={confirmando === s.id ? "Confirmar" : `Dejar de vigilar ${nombre}`}
+                        onClick={() => dejarDeVigilar(s.id)}
+                      >
+                        {confirmando === s.id ? "¿Seguro?" : <Icono nombre="borrar" tamano={16} />}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <Paginacion {...vigilados.paginacion} />
+          </>
         )}
       </Bloque>
 
@@ -118,24 +124,27 @@ export function Alertas() {
             Los precios de tus objetos vigilados se revisan cada pocos minutos mientras la PC del gremio esté encendida.
           </Vacio>
         ) : (
-          <ul className="lista">
-            {alertas.data.map((alerta) => (
-              <li key={alerta.id} className="lista__fila">
-                <div className="lista__principal">
-                  <div className="lista__titulo">{alerta.objeto.nombre ?? alerta.objeto.base_id}</div>
-                  <div className="lista__detalle">{alerta.motivo}</div>
-                  <div className="fila fila--junta">
-                    <Insignia tono="acento">{alerta.ciudad}</Insignia>
-                    <Insignia>{TIPOS_VENTA[alerta.tipo]}</Insignia>
-                    <span className="lista__detalle" title={fechaHora(alerta.fecha)}>
-                      {antiguedad((Date.now() - new Date(alerta.fecha).getTime()) / 1000)}
-                    </span>
+          <>
+            <ul className="lista">
+              {recientes.visibles.map((alerta) => (
+                <li key={alerta.id} className="lista__fila">
+                  <div className="lista__principal">
+                    <div className="lista__titulo">{alerta.objeto.nombre ?? alerta.objeto.base_id}</div>
+                    <div className="lista__detalle">{alerta.motivo}</div>
+                    <div className="fila fila--junta">
+                      <Insignia tono="acento">{alerta.ciudad}</Insignia>
+                      <Insignia>{TIPOS_VENTA[alerta.tipo]}</Insignia>
+                      <span className="lista__detalle" title={fechaHora(alerta.fecha)}>
+                        {antiguedad((Date.now() - new Date(alerta.fecha).getTime()) / 1000)}
+                      </span>
+                    </div>
                   </div>
-                </div>
-                <Plata valor={alerta.neto_unitario} tamano="chica" />
-              </li>
-            ))}
-          </ul>
+                  <Plata valor={alerta.neto_unitario} tamano="chica" />
+                </li>
+              ))}
+            </ul>
+            <Paginacion {...recientes.paginacion} />
+          </>
         )}
       </Bloque>
 

@@ -6,6 +6,7 @@ import { useAvisos } from "../ui/Avisos";
 import { Bloque, Insignia, Plata, Vacio } from "../ui/Bloque";
 import { Cajon } from "../ui/Cajon";
 import { Icono } from "../ui/Icono";
+import { Paginacion, usePaginacion } from "../ui/Paginacion";
 import { fechaHora } from "../util/formato";
 import { CargaFallida } from "./CargaFallida";
 
@@ -26,6 +27,7 @@ export function OtrosIngresos() {
 
   const filas = useMemo(() => [...(ingresos.data ?? [])].sort((a, b) => b.fecha.localeCompare(a.fecha)), [ingresos.data]);
   const total = filas.reduce((suma, i) => suma + i.monto, 0);
+  const { visibles, paginacion } = usePaginacion(filas);
 
   const borrar = (id: number) => {
     if (confirmando !== id) return setConfirmando(id);
@@ -57,45 +59,48 @@ export function OtrosIngresos() {
           Donaciones, territorios, bolsas de plata: lo que entra al gremio sin vender objetos.
         </Vacio>
       ) : (
-        <div className="tabla-envoltorio">
-          <table className="tabla">
-            <thead>
-              <tr>
-                <th>Fecha</th><th>Categoría</th><th>Descripción</th><th className="num">Monto</th>
-                {usuario.puede_registrar && <th><span className="sr-only">Acciones</span></th>}
-              </tr>
-            </thead>
-            <tbody>
-              {filas.map((ingreso) => (
-                <tr key={ingreso.id}>
-                  <td className="texto-2">{fechaHora(ingreso.fecha)}</td>
-                  <td><Insignia tono="positivo">{CATEGORIAS_INGRESO[ingreso.categoria]}</Insignia></td>
-                  <td>{ingreso.descripcion || <span className="texto-3">—</span>}</td>
-                  <td className="num"><Plata valor={ingreso.monto} tamano="chica" /></td>
-                  {usuario.puede_registrar && (
-                    <td className="num">
-                      <button
-                        type="button"
-                        className={`boton boton--chico ${confirmando === ingreso.id ? "boton--peligro" : "boton--fantasma"}`}
-                        aria-label={confirmando === ingreso.id ? "Confirmar eliminación" : `Eliminar ingreso de ${CATEGORIAS_INGRESO[ingreso.categoria]}`}
-                        onClick={() => borrar(ingreso.id)}
-                      >
-                        {confirmando === ingreso.id ? "¿Seguro?" : <Icono nombre="borrar" tamano={16} />}
-                      </button>
-                    </td>
-                  )}
+        <>
+          <div className="tabla-envoltorio">
+            <table className="tabla">
+              <thead>
+                <tr>
+                  <th>Fecha</th><th>Categoría</th><th>Descripción</th><th className="num">Monto</th>
+                  {usuario.puede_registrar && <th><span className="sr-only">Acciones</span></th>}
                 </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr>
-                <td colSpan={3}>{filas.length} {filas.length === 1 ? "ingreso" : "ingresos"}</td>
-                <td className="num"><Plata valor={total} tamano="chica" /></td>
-                {usuario.puede_registrar && <td />}
-              </tr>
-            </tfoot>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {visibles.map((ingreso) => (
+                  <tr key={ingreso.id}>
+                    <td className="texto-2">{fechaHora(ingreso.fecha)}</td>
+                    <td><Insignia tono="positivo">{CATEGORIAS_INGRESO[ingreso.categoria]}</Insignia></td>
+                    <td>{ingreso.descripcion || <span className="texto-3">—</span>}</td>
+                    <td className="num"><Plata valor={ingreso.monto} tamano="chica" /></td>
+                    {usuario.puede_registrar && (
+                      <td className="num">
+                        <button
+                          type="button"
+                          className={`boton boton--chico ${confirmando === ingreso.id ? "boton--peligro" : "boton--fantasma"}`}
+                          aria-label={confirmando === ingreso.id ? "Confirmar eliminación" : `Eliminar ingreso de ${CATEGORIAS_INGRESO[ingreso.categoria]}`}
+                          onClick={() => borrar(ingreso.id)}
+                        >
+                          {confirmando === ingreso.id ? "¿Seguro?" : <Icono nombre="borrar" tamano={16} />}
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colSpan={3}>{filas.length} {filas.length === 1 ? "ingreso" : "ingresos"}</td>
+                  <td className="num"><Plata valor={total} tamano="chica" /></td>
+                  {usuario.puede_registrar && <td />}
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <Paginacion {...paginacion} />
+        </>
       )}
 
       <Cajon abierto={registrando} titulo="Registrar ingreso" alCerrar={() => setRegistrando(false)}>

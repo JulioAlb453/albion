@@ -10,6 +10,7 @@ import { useAvisos } from "../ui/Avisos";
 import { Bloque, Insignia, Plata, Vacio } from "../ui/Bloque";
 import { Cajon } from "../ui/Cajon";
 import { Icono } from "../ui/Icono";
+import { Paginacion, usePaginacion } from "../ui/Paginacion";
 import { fechaHora, finDelDia, inicioDelDia } from "../util/formato";
 
 export function Gastos() {
@@ -39,6 +40,7 @@ export function Gastos() {
 
   // La API los manda del más viejo al más nuevo; en un registro lo reciente va arriba.
   const filas = useMemo(() => [...(gastos.data ?? [])].sort((a, b) => b.fecha.localeCompare(a.fecha)), [gastos.data]);
+  const { visibles, paginacion } = usePaginacion(filas, filtro);
   const hayFiltros = Boolean(desde || hasta || categoria);
   const total = filas.reduce((suma, g) => suma + g.monto, 0);
 
@@ -121,7 +123,7 @@ export function Gastos() {
                 </tr>
               </thead>
               <tbody>
-                {filas.map((gasto) => (
+                {visibles.map((gasto) => (
                   <tr key={gasto.id}>
                     <td className="texto-2">{fechaHora(gasto.fecha)}</td>
                     <td><Insignia>{CATEGORIAS_GASTO[gasto.categoria]}</Insignia></td>
@@ -152,6 +154,7 @@ export function Gastos() {
             </table>
           </div>
         )}
+        {gastos.isSuccess && <Paginacion {...paginacion} />}
       </Bloque>
 
       <PagosSemanales />

@@ -1,3 +1,4 @@
+import { CampoPlata } from "../ui/CampoPlata";
 import { useEffect, useState, type FormEvent } from "react";
 import { useAsignarPago, useEliminarPago, usePagosSemanales, useRegistrarPago } from "../api/consultas";
 import { ESTADOS_PAGO, type EstadoPago, type PagoSemanal } from "../api/tipos";
@@ -182,7 +183,7 @@ function FormularioAsignar({ semana, alTerminar }: { semana: string; alTerminar:
       </label>
       <label className="campo">
         <span>Monto asignado</span>
-        <input type="number" min={1} step={1} inputMode="numeric" value={monto} onChange={(e) => setMonto(e.target.value)} />
+        <CampoPlata value={monto} onChange={setMonto} />
       </label>
       <label className="campo">
         <span>Descripción (opcional)</span>
@@ -232,7 +233,7 @@ function FormularioPago({ pago, alTerminar }: { pago: PagoSemanal; alTerminar: (
 
       <label className={`campo${deMas ? " campo--error" : ""}`}>
         <span>Total pagado hasta ahora</span>
-        <input type="number" min={0} max={pago.monto} step={1} inputMode="numeric" value={pagado} onChange={(e) => setPagado(e.target.value)} />
+        <CampoPlata value={pagado} onChange={setPagado} />
         {deMas ? (
           <span className="campo__ayuda">No puede pasar de lo asignado ({plataCorta(pago.monto)}).</span>
         ) : (

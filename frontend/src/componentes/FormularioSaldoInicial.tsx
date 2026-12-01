@@ -1,3 +1,4 @@
+import { CampoPlata } from "../ui/CampoPlata";
 import { useState, type FormEvent } from "react";
 import { useGuardarSaldoInicial } from "../api/consultas";
 import { useAvisos } from "../ui/Avisos";
@@ -34,7 +35,7 @@ export function FormularioSaldoInicial() {
       <div className="rejilla-2">
         <label className="campo">
           <span>Monto en plata</span>
-          <input type="number" min={0} step={1} inputMode="numeric" placeholder="120000000" value={monto} onChange={(e) => setMonto(e.target.value)} />
+          <CampoPlata placeholder="120,000,000" value={monto} onChange={setMonto} />
         </label>
         <label className="campo">
           <span>Fecha de inicio</span>

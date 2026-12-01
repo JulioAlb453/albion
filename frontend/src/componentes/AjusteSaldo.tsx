@@ -1,3 +1,4 @@
+import { CampoPlata } from "../ui/CampoPlata";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useAjustarSaldo, useAjustes, useEliminarAjuste } from "../api/consultas";
 import { useAvisos } from "../ui/Avisos";
@@ -44,7 +45,7 @@ export function AjusteSaldo({ calculado, alTerminar }: { calculado: number; alTe
         </div>
         <label className="campo">
           <span>Saldo real en el juego</span>
-          <input type="number" min={0} step={1} inputMode="numeric" placeholder="171568000" value={real} onChange={(e) => setReal(e.target.value)} />
+          <CampoPlata placeholder="171,568,000" value={real} onChange={setReal} />
           <span className="campo__ayuda">
             {!formatoValido
               ? "Lo que marca el tesoro de plata del gremio, en plata exacta."

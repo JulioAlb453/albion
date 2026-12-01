@@ -1,3 +1,4 @@
+import { CampoPlata } from "../ui/CampoPlata";
 import { useState, type FormEvent } from "react";
 import { useRegistrarVenta } from "../api/consultas";
 import { CIUDADES, TIPOS_VENTA, type Ciudad, type NuevaVenta, type ObjetoCatalogo, type TipoVenta } from "../api/tipos";
@@ -112,14 +113,14 @@ export function FormularioVenta({ prefill, alTerminar }: Props) {
         </label>
         <label className="campo">
           <span>Precio por unidad</span>
-          <input type="number" min={1} step={1} inputMode="numeric" value={precio} onChange={(e) => setPrecio(e.target.value)} />
+          <CampoPlata value={precio} onChange={setPrecio} />
         </label>
       </div>
 
       {tipo === "orden" && (
         <label className="campo">
           <span>Tarifa por reajustes (si cambiaste el precio de la orden)</span>
-          <input type="number" min={0} step={1} inputMode="numeric" value={tarifaExtra} onChange={(e) => setTarifaExtra(e.target.value)} />
+          <CampoPlata value={tarifaExtra} onChange={setTarifaExtra} />
           <span className="campo__ayuda">Cada reajuste vuelve a cobrar la tarifa y el juego no la devuelve.</span>
         </label>
       )}

@@ -1,3 +1,4 @@
+import { CampoPlata } from "../ui/CampoPlata";
 import { useState, type FormEvent } from "react";
 import { useCrearSeguimiento } from "../api/consultas";
 import { CIUDADES, type Ciudad, type NuevoSeguimiento, type ObjetoCatalogo } from "../api/tipos";
@@ -83,7 +84,7 @@ export function FormularioSeguimiento({ prefill, alTerminar }: Props) {
         </label>
         <label className="campo">
           <span>El neto por unidad llega a (plata)</span>
-          <input type="number" min={1} step={1} inputMode="numeric" placeholder="300000" value={neto} onChange={(e) => setNeto(e.target.value)} />
+          <CampoPlata placeholder="300,000" value={neto} onChange={setNeto} />
         </label>
         <p className="campo__ayuda">Elige al menos una. Los datos de más de 6 horas nunca disparan una alerta.</p>
       </fieldset>

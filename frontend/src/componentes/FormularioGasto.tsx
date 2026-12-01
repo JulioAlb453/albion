@@ -1,3 +1,4 @@
+import { CampoPlata } from "../ui/CampoPlata";
 import { useState, type FormEvent } from "react";
 import { useRegistrarGasto } from "../api/consultas";
 import { CATEGORIAS_GASTO, type CategoriaGasto } from "../api/tipos";
@@ -54,7 +55,7 @@ export function FormularioGasto({ alTerminar }: { alTerminar: () => void }) {
 
       <label className="campo">
         <span>Monto en plata</span>
-        <input type="number" min={1} step={1} inputMode="numeric" value={monto} onChange={(e) => setMonto(e.target.value)} />
+        <CampoPlata value={monto} onChange={setMonto} />
       </label>
 
       <label className="campo">

@@ -79,10 +79,10 @@ describe("PagosSemanales", () => {
     await userEvent.click(screen.getByRole("button", { name: /registrar pago de beto/i }));
     const dialogo = screen.getByRole("dialog", { name: /registrar pago/i });
     const pagado = within(dialogo).getByLabelText(/total pagado/i);
-    expect(pagado).toHaveValue(400_000); // empieza con lo ya pagado, para corregirlo
+    expect(pagado).toHaveValue("400,000"); // empieza con lo ya pagado, para corregirlo
     expect(within(dialogo).getByText(/entre el 23 nov y el 29 nov/i)).toBeInTheDocument();
     await userEvent.click(within(dialogo).getByRole("button", { name: /pago completo/i }));
-    expect(pagado).toHaveValue(1_000_000);
+    expect(pagado).toHaveValue("1,000,000");
     await userEvent.click(within(dialogo).getByRole("button", { name: /guardar/i }));
     await waitFor(() => expect(llamadasA(llamadas, "PATCH")[0]?.cuerpo).toEqual({ pagado: 1_000_000 }));
     expect(await screen.findByText(/pago registrado/i)).toBeInTheDocument();

@@ -1,3 +1,4 @@
+import { CampoPlata } from "../ui/CampoPlata";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useEliminarIngreso, useIngresos, useRegistrarIngreso } from "../api/consultas";
 import { CATEGORIAS_INGRESO, type CategoriaIngreso } from "../api/tipos";
@@ -154,7 +155,7 @@ function FormularioIngreso({ alTerminar }: { alTerminar: () => void }) {
 
       <label className="campo">
         <span>Monto en plata</span>
-        <input type="number" min={1} step={1} inputMode="numeric" value={monto} onChange={(e) => setMonto(e.target.value)} />
+        <CampoPlata value={monto} onChange={setMonto} />
       </label>
 
       <label className="campo">

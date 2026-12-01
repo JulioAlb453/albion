@@ -18,7 +18,7 @@ describe("ProveedorRegistro", () => {
     await userEvent.click(screen.getByText("abrir"));
     expect(screen.getByRole("dialog", { name: /registrar venta/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/ciudad/i)).toHaveValue("Lymhurst");
-    expect(screen.getByLabelText(/precio por unidad/i)).toHaveValue(5_000);
+    expect(screen.getByLabelText(/precio por unidad/i)).toHaveValue("5,000");
 
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -32,6 +32,6 @@ describe("ProveedorRegistro", () => {
     await userEvent.type(screen.getByLabelText(/precio por unidad/i), "9");
     await userEvent.keyboard("{Escape}");
     await userEvent.click(screen.getByText("abrir"));
-    expect(screen.getByLabelText(/precio por unidad/i)).toHaveValue(5_000);
+    expect(screen.getByLabelText(/precio por unidad/i)).toHaveValue("5,000");
   });
 });

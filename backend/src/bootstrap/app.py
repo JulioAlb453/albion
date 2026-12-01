@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from src.alertas.infrastructure.http.router_alertas import router as router_alertas
 from src.balance.infrastructure.http.router_balance import router as router_balance
+from src.banco.infrastructure.http.router_banco import router as router_banco
 from src.bootstrap.contenedor import Contenedor
 from src.bootstrap.planificador import ejecutar_periodicamente
 from src.core.infrastructure.http.errores import registrar_manejadores
@@ -62,7 +63,7 @@ def crear_app(contenedor: Contenedor, con_planificador: bool = False) -> FastAPI
     registrar_manejadores(app)
     for router in (
         router_auth, router_ventas, router_gastos, router_ingresos, router_pagos,
-        router_mercado, router_balance, router_alertas,
+        router_mercado, router_balance, router_alertas, router_banco,
     ):
         app.include_router(router)
     return app

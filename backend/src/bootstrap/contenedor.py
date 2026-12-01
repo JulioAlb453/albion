@@ -20,6 +20,8 @@ from src.balance.application.obtener_reportes_use_case import ObtenerReportes
 from src.balance.application.obtener_saldo_inicial_use_case import ObtenerSaldoInicial
 from src.balance.infrastructure.sqlite_ajuste_saldo_repository import SqliteAjusteSaldoRepository
 from src.balance.infrastructure.sqlite_saldo_inicial_repository import SqliteSaldoInicialRepository
+from src.banco.application.casos_de_uso import ImportarMovimientosBanco, RevisarMovimientosBanco
+from src.banco.infrastructure.sqlite_registro_banco import SqliteRegistroBanco
 from src.bootstrap.configuracion import Configuracion
 from src.core.domain.ports.i_reloj import IReloj
 from src.core.infrastructure.database import Database
@@ -121,6 +123,10 @@ class Contenedor:
         self.registrar_pago = RegistrarPagoSemanal(pagos, reloj)
         self.listar_pagos = ListarPagosSemanales(pagos)
         self.eliminar_pago = EliminarPagoSemanal(pagos)
+
+        banco = SqliteRegistroBanco(db)
+        self.revisar_banco = RevisarMovimientosBanco(banco)
+        self.importar_banco = ImportarMovimientosBanco(banco)
 
         self.buscar_objetos = BuscarObjetos(self.catalogo)
         self.obtener_objeto = ObtenerObjeto(self.catalogo)

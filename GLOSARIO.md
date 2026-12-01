@@ -50,6 +50,7 @@ Términos tal como los usa el código. Si un término cambia de significado, se 
 | **Reequipamiento** | *Regear*: reponer el equipo que los miembros pierden en combate. | `CategoriaGasto.REEQUIPAMIENTO_BUILDS` |
 | **Saldo inicial** | Plata del gremio el día en que empieza el registro (120 M). Los movimientos anteriores ya están contados en él. | `SaldoInicial` |
 | **Ajuste de saldo** | Corrección manual cuando el tesoro del juego no cuadra con el saldo calculado: se pone el saldo real y se guarda la diferencia. Mueve el saldo, pero no cuenta como ingreso ni gasto en los reportes. | `AjusteSaldo` |
+| **Importar del banco** | Leer capturas del registro del tesoro del gremio (reconocimiento de texto en el navegador), revisarlas fila por fila y registrar los depósitos como ingresos y los retiros como gastos, ambos en «Otros». Un movimiento con el mismo minuto y monto que uno ya registrado se salta. | `MovimientoBanco`, `ImportarBanco` |
 | **Punto de balance** | Ingresos netos, gastos, ajustes y saldo al cierre de un día. | `PuntoBalance` |
 
 ## Alertas y usuarios

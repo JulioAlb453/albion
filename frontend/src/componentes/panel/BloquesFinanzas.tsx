@@ -6,6 +6,7 @@ import { Bloque, Plata, Vacio } from "../../ui/Bloque";
 import { Cajon } from "../../ui/Cajon";
 import { Icono } from "../../ui/Icono";
 import { AjusteSaldo } from "../AjusteSaldo";
+import { ImportarBanco } from "../ImportarBanco";
 import { diaCorto, plataCompleta, plataCorta, signo } from "../../util/formato";
 import { CargaFallida } from "../CargaFallida";
 import { FormularioSaldoInicial } from "../FormularioSaldoInicial";
@@ -16,6 +17,7 @@ export function BloqueSaldo({ dias }: { dias: number | null }) {
   const evolucion = useEvolucion();
   const { usuario } = useSesion();
   const [ajustando, setAjustando] = useState(false);
+  const [importando, setImportando] = useState(false);
   const marco = { titulo: "Saldo del gremio", columnas: 8 as const, filas: 2 as const, acento: true };
 
   const fallo = saldo.error ?? evolucion.error;
@@ -49,9 +51,14 @@ export function BloqueSaldo({ dias }: { dias: number | null }) {
       {...marco}
       accion={
         usuario.puede_registrar ? (
-          <button type="button" className="boton boton--chico" onClick={() => setAjustando(true)}>
-            <Icono nombre="editar" tamano={16} /> Ajustar saldo
-          </button>
+          <div className="acciones-fila">
+            <button type="button" className="boton boton--chico" onClick={() => setImportando(true)}>
+              <Icono nombre="subir" tamano={16} /> Importar del banco
+            </button>
+            <button type="button" className="boton boton--chico" onClick={() => setAjustando(true)}>
+              <Icono nombre="editar" tamano={16} /> Ajustar saldo
+            </button>
+          </div>
         ) : undefined
       }
     >
@@ -65,6 +72,9 @@ export function BloqueSaldo({ dias }: { dias: number | null }) {
       <GraficaBalance puntos={dias ? puntos.slice(-dias) : puntos} llena />
       <Cajon abierto={ajustando} titulo="Ajustar saldo" alCerrar={() => setAjustando(false)}>
         {ajustando && <AjusteSaldo calculado={actual} alTerminar={() => setAjustando(false)} />}
+      </Cajon>
+      <Cajon abierto={importando} titulo="Importar del registro del banco" alCerrar={() => setImportando(false)} amplio>
+        {importando && <ImportarBanco alTerminar={() => setImportando(false)} />}
       </Cajon>
     </Bloque>
   );

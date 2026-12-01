@@ -6,10 +6,12 @@ interface Props {
   titulo: string;
   alCerrar: () => void;
   children: ReactNode;
+  /** Para contenido ancho, como una tabla que se edita. */
+  amplio?: boolean;
 }
 
 /** Panel que entra por la derecha, para formularios que no merecen una página propia. */
-export function Cajon({ abierto, titulo, alCerrar, children }: Props) {
+export function Cajon({ abierto, titulo, alCerrar, children, amplio = false }: Props) {
   const dialogo = useRef<HTMLDivElement>(null);
   const idTitulo = useId();
   // El padre crea una función nueva en cada render: se guarda aparte para que el efecto de
@@ -44,7 +46,7 @@ export function Cajon({ abierto, titulo, alCerrar, children }: Props) {
         if (evento.target === evento.currentTarget) cerrar.current();
       }}
     >
-      <div ref={dialogo} className="cajon" role="dialog" aria-modal="true" aria-labelledby={idTitulo} tabIndex={-1}>
+      <div ref={dialogo} className={amplio ? "cajon cajon--amplio" : "cajon"} role="dialog" aria-modal="true" aria-labelledby={idTitulo} tabIndex={-1}>
         <header className="cajon__cabecera">
           <h2 id={idTitulo} className="cajon__titulo">{titulo}</h2>
           <button className="boton boton--fantasma boton--icono" aria-label="Cerrar" onClick={() => cerrar.current()}>

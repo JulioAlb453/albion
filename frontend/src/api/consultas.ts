@@ -317,3 +317,25 @@ export function useDescargar() {
     [c, avisar],
   );
 }
+
+// ---------- Registro del banco del gremio ----------
+
+/** Un movimiento del tesoro: monto positivo es depósito; negativo, retiro. Fecha en UTC. */
+export type MovimientoBanco = { fecha: string; miembro: string; monto: number };
+
+export function useRevisarBanco() {
+  const c = useCliente();
+  return useMutation({
+    mutationFn: (movimientos: MovimientoBanco[]) => c.post<{ repetidos: boolean[] }>("/api/banco/revisar", { movimientos }),
+  });
+}
+
+export function useImportarBanco() {
+  const c = useCliente();
+  const invalidar = useInvalidar();
+  return useMutation({
+    mutationFn: (movimientos: MovimientoBanco[]) =>
+      c.post<{ registrados: number; repetidos: number }>("/api/banco/importar", { movimientos }),
+    onSuccess: () => invalidar("ingresos", "gastos", "reportes", "evolucion"),
+  });
+}

@@ -6,6 +6,7 @@ import { DialogoImportar } from "../componentes/DialogoImportar";
 import { FormularioCorregirVenta } from "../componentes/FormularioCorregirVenta";
 import { OtrosIngresos } from "../componentes/OtrosIngresos";
 import { ResumenSemanal } from "../componentes/ResumenSemanal";
+import { TotalesPorObjeto } from "../componentes/TotalesPorObjeto";
 import { useSesion } from "../sesion/ContextoSesion";
 import { useAvisos } from "../ui/Avisos";
 import { Bloque, Plata, Vacio } from "../ui/Bloque";
@@ -13,7 +14,7 @@ import { Cajon } from "../ui/Cajon";
 import { Icono } from "../ui/Icono";
 import { ImagenObjeto } from "../ui/ImagenObjeto";
 import { Paginacion, usePaginacion } from "../ui/Paginacion";
-import { etiquetaCalidad, fechaHora, finDelDia, inicioDelDia, plataCompleta } from "../util/formato";
+import { diaLocalHaceDias, etiquetaCalidad, fechaHora, finDelDia, inicioDelDia, plataCompleta } from "../util/formato";
 
 
 export function Ventas() {
@@ -46,6 +47,10 @@ export function Ventas() {
   // La API las manda de la más vieja a la más nueva; en un registro lo reciente va arriba.
   const filas = useMemo(() => [...(ventas.data ?? [])].sort((a, b) => b.fecha.localeCompare(a.fecha)), [ventas.data]);
   const hayFiltros = Boolean(desde || hasta || ciudad || tipo);
+  // "Hoy" es el día de quien mira, el mismo que muestran las fechas de la tabla.
+  const hoy = diaLocalHaceDias(0);
+  const soloHoy = desde === hoy && hasta === hoy;
+  const verHoy = () => { setDesde(soloHoy ? "" : hoy); setHasta(soloHoy ? "" : hoy); };
   const totalNeto = filas.reduce((suma, v) => suma + v.neto, 0);
   const totalCargos = filas.reduce((suma, v) => suma + v.impuesto + v.tarifa_publicacion, 0);
 
@@ -86,6 +91,9 @@ export function Ventas() {
         }
       >
         <div className="herramientas">
+          <button type="button" className={`boton${soloHoy ? " boton--primario" : ""}`} aria-pressed={soloHoy} onClick={verHoy}>
+            Hoy
+          </button>
           <label className="campo">
             <span>Ciudad</span>
             <select value={ciudad} onChange={(e) => setCiudad(e.target.value as Ciudad | "")}>
@@ -114,6 +122,8 @@ export function Ventas() {
             </button>
           )}
         </div>
+
+        {(desde || hasta) && ventas.isSuccess && filas.length > 0 && <TotalesPorObjeto ventas={filas} filtro={filtro} />}
 
         {ventas.isError ? (
           <CargaFallida que="las ventas" error={ventas.error} alReintentar={() => void ventas.refetch()} />

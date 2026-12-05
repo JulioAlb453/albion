@@ -194,6 +194,7 @@ input:disabled, select:disabled { opacity: 0.5; cursor: not-allowed; }
 .tabla__objeto { display: flex; flex-direction: column; line-height: 1.3; }
 .herramientas { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
 .herramientas .campo { width: 160px; }
+.totales-objeto { margin-bottom: 20px; }
 
 /* ---------- Pantalla de entrada ---------- */
 .entrada {

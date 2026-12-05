@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { useImportarBanco, useRevisarBanco, type MovimientoBanco } from "../api/consultas";
 import { Insignia } from "../ui/Bloque";
 import { Icono } from "../ui/Icono";
+import { CampoPlata } from "../ui/CampoPlata";
 import { plataCompleta } from "../util/formato";
 import { reconocerTexto } from "../util/ocr";
 import { leerRegistro, unirCapturas, type MovimientoLeido } from "../util/registroBanco";
@@ -248,9 +249,8 @@ export function ImportarBanco({ alTerminar }: { alTerminar: () => void }) {
                     </td>
                     <td className="num">
                       {/* con separadores de miles, como en el juego, para compararlo de un vistazo */}
-                      <input inputMode="numeric" className="tabla__entrada num" aria-label="Monto"
-                        value={f.cantidad && plataCompleta(Number(f.cantidad))} disabled={f.repetido}
-                        onChange={(e) => cambiar(f.id, { cantidad: e.target.value.replace(/\D/g, "") })} />
+                      <CampoPlata className="tabla__entrada" aria-label="Monto" value={f.cantidad} disabled={f.repetido}
+                        onChange={(cantidad) => cambiar(f.id, { cantidad })} />
                     </td>
                   </tr>
                 ))}

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ESPADA, OBJETO_ESPADA, venta } from "../pruebas/datos";
 import { instalarApi, montarPagina } from "../pruebas/utiles";
@@ -44,10 +44,32 @@ describe("ventas de hoy", () => {
     const [, espada, armadura, total] = within(tabla).getAllByRole("row");
     expect(within(espada!).getByText(ESPADA.nombre)).toBeInTheDocument();
     expect(within(espada!).getByRole("cell", { name: "5" })).toBeInTheDocument();
-    expect(within(espada!).getByTitle("480,000")).toBeInTheDocument();
+    expect(within(espada!).getByRole("cell", { name: "480,000" })).toBeInTheDocument();
     expect(within(armadura!).getByRole("cell", { name: "1" })).toBeInTheDocument();
     expect(within(total!).getByText("2 objetos distintos")).toBeInTheDocument();
     expect(within(total!).getByRole("cell", { name: "6" })).toBeInTheDocument();
-    expect(within(total!).getByTitle("573,500")).toBeInTheDocument();
+    expect(within(total!).getByRole("cell", { name: "573,500" })).toBeInTheDocument();
+  });
+
+  it("dice cuánto se recaudó hoy, con la cifra exacta", async () => {
+    instalarApi(RUTAS);
+    montarPagina(<Ventas />);
+    await userEvent.click(screen.getByRole("button", { name: "Hoy" }));
+    const cifras = await screen.findByRole("list", { name: "Recaudado hoy" });
+    const [neto, bruto, cargos, unidades] = within(cifras).getAllByRole("listitem");
+    expect(neto).toHaveTextContent("Recaudado hoy573,500");
+    expect(bruto).toHaveTextContent("Vendido (bruto)600,000");
+    expect(cargos).toHaveTextContent("Impuestos y tarifas24,000");
+    expect(unidades).toHaveTextContent("Objetos vendidos6");
+  });
+
+  it("para otro día o un periodo la cifra dice de cuándo es", async () => {
+    instalarApi(RUTAS);
+    montarPagina(<Ventas />);
+    fireEvent.change(screen.getByLabelText("Desde"), { target: { value: "2026-11-20" } });
+    fireEvent.change(screen.getByLabelText("Hasta"), { target: { value: "2026-11-20" } });
+    expect(await screen.findByRole("list", { name: "Recaudado el 20 nov" })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Hasta"), { target: { value: "2026-11-25" } });
+    expect(await screen.findByRole("list", { name: "Recaudado en el periodo" })).toBeInTheDocument();
   });
 });

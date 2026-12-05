@@ -14,7 +14,7 @@ import { Cajon } from "../ui/Cajon";
 import { Icono } from "../ui/Icono";
 import { ImagenObjeto } from "../ui/ImagenObjeto";
 import { Paginacion, usePaginacion } from "../ui/Paginacion";
-import { diaLocalHaceDias, etiquetaCalidad, fechaHora, finDelDia, inicioDelDia, plataCompleta } from "../util/formato";
+import { diaCorto, diaLocalHaceDias, etiquetaCalidad, fechaHora, finDelDia, inicioDelDia, plataCompleta } from "../util/formato";
 
 
 export function Ventas() {
@@ -53,6 +53,9 @@ export function Ventas() {
   const verHoy = () => { setDesde(soloHoy ? "" : hoy); setHasta(soloHoy ? "" : hoy); };
   const totalNeto = filas.reduce((suma, v) => suma + v.neto, 0);
   const totalCargos = filas.reduce((suma, v) => suma + v.impuesto + v.tarifa_publicacion, 0);
+
+  const tituloRecaudado = soloHoy ? "Recaudado hoy"
+    : desde && desde === hasta ? `Recaudado el ${diaCorto(desde)}` : "Recaudado en el periodo";
 
   // Los totales cubren todas las ventas filtradas; la tabla muestra solo una página.
   const { visibles, paginacion } = usePaginacion(filas, filtro);
@@ -123,7 +126,7 @@ export function Ventas() {
           )}
         </div>
 
-        {(desde || hasta) && ventas.isSuccess && filas.length > 0 && <TotalesPorObjeto ventas={filas} filtro={filtro} />}
+        {(desde || hasta) && ventas.isSuccess && filas.length > 0 && <TotalesPorObjeto titulo={tituloRecaudado} ventas={filas} filtro={filtro} />}
 
         {ventas.isError ? (
           <CargaFallida que="las ventas" error={ventas.error} alReintentar={() => void ventas.refetch()} />

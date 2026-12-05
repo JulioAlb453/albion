@@ -1,9 +1,8 @@
 import { useMemo } from "react";
 import type { Venta } from "../api/tipos";
-import { Plata } from "../ui/Bloque";
 import { ImagenObjeto } from "../ui/ImagenObjeto";
 import { Paginacion, usePaginacion } from "../ui/Paginacion";
-import { detalleObjeto } from "../util/formato";
+import { detalleObjeto, plataCompleta } from "../util/formato";
 
 /** Suma las ventas de un mismo objeto (mismo encantamiento y calidad), sin importar ciudad ni tipo. */
 function sumarPorObjeto(ventas: Venta[]) {
@@ -17,14 +16,26 @@ function sumarPorObjeto(ventas: Venta[]) {
 }
 
 /** Cuánto se vendió de cada objeto entre las ventas filtradas, para no sumarlas a mano. */
-export function TotalesPorObjeto({ ventas, filtro }: { ventas: Venta[]; filtro: unknown }) {
+export function TotalesPorObjeto({ titulo, ventas, filtro }: { titulo: string; ventas: Venta[]; filtro: unknown }) {
   const grupos = useMemo(() => sumarPorObjeto(ventas), [ventas]);
   const { visibles, paginacion } = usePaginacion(grupos, filtro);
   const unidades = grupos.reduce((suma, g) => suma + g.unidades, 0);
   const neto = grupos.reduce((suma, g) => suma + g.neto, 0);
+  const bruto = ventas.reduce((suma, v) => suma + v.bruto, 0);
+  const cargos = ventas.reduce((suma, v) => suma + v.impuesto + v.tarifa_publicacion, 0);
+  // Cifras completas, no abreviadas: son las que hay que ingresar.
+  const cifras = [[titulo, neto], ["Vendido (bruto)", bruto], ["Impuestos y tarifas", cargos], ["Objetos vendidos", unidades]] as const;
 
   return (
     <div className="totales-objeto">
+      <ul className="estadisticas estadisticas--4" aria-label={titulo}>
+        {cifras.map(([etiqueta, valor]) => (
+          <li key={etiqueta} className="estadistica">
+            <span className="estadistica__etiqueta">{etiqueta}</span>
+            <span className="cifra cifra--media">{plataCompleta(valor)}</span>
+          </li>
+        ))}
+      </ul>
       <div className="tabla-envoltorio">
         <table className="tabla" aria-label="Totales por objeto">
           <thead>
@@ -43,7 +54,7 @@ export function TotalesPorObjeto({ ventas, filtro }: { ventas: Venta[]; filtro: 
                   </div>
                 </td>
                 <td className="num">{g.unidades}</td>
-                <td className="num"><Plata valor={g.neto} tamano="chica" /></td>
+                <td className="num">{plataCompleta(g.neto)}</td>
               </tr>
             ))}
           </tbody>
@@ -51,7 +62,7 @@ export function TotalesPorObjeto({ ventas, filtro }: { ventas: Venta[]; filtro: 
             <tr>
               <td>{grupos.length} {grupos.length === 1 ? "objeto distinto" : "objetos distintos"}</td>
               <td className="num">{unidades}</td>
-              <td className="num"><Plata valor={neto} tamano="chica" /></td>
+              <td className="num">{plataCompleta(neto)}</td>
             </tr>
           </tfoot>
         </table>
